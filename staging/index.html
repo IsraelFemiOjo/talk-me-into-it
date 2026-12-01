@@ -716,7 +716,7 @@ async function renderRemind(note) {
   const st = await pushState();
   const wa = CONFIG.whatsapp ? `<a class="btn alt wa" href="${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener" id="waBtn">Join on WhatsApp</a>` : "";
   const main = {
-    on: `<p class="rm-on">🔔 Reminders are on. A new character every morning at 9.</p><button class="linkish" id="rmOff" type="button">Turn reminders off</button>`,
+    on: `<p class="rm-on">🔔 Reminders are on. A new character every morning at 9.</p>${/\/staging\//.test(location.pathname) ? `<button class="btn alt" id="rmTest" type="button">Send me a test notification now</button>` : ""}<button class="linkish" id="rmOff" type="button">Turn reminders off</button>`,
     ready: `<button class="btn wide" id="rmOn" type="button">🔔 Remind me daily</button>`,
     "ios-install": `<p class="rm-tip">Want a reminder every morning? On iPhone tap <b>Share</b>, then <b>Add to Home Screen</b>, then open the game from your home screen.</p>`,
     blocked: `<p class="rm-tip">Notifications are blocked for this site. Allow them in your browser settings to get a daily reminder.</p>`,
@@ -726,6 +726,11 @@ async function renderRemind(note) {
   box.hidden = false;
   if ($("rmOn")) $("rmOn").onclick = remindOn;
   if ($("rmOff")) $("rmOff").onclick = remindOff;
+  if ($("rmTest")) $("rmTest").onclick = async () => {      // staging only: send today's reminder right now
+    $("rmTest").disabled = true; $("rmTest").textContent = "Sending...";
+    try { const r = await (await fetch(CONFIG.api.replace(/\/?$/, "/") + "push/test", { method: "POST" })).json(); $("rmTest").textContent = r.sent ? "Sent. Check your notifications." : "Not sent: " + (r.error || "no subscribers"); }
+    catch (e) { $("rmTest").textContent = "Couldn't reach the server"; }
+  };
   if ($("waBtn")) $("waBtn").onclick = () => track("whatsapp-join");
 }
 async function remindOn() {
