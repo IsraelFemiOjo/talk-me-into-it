@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Someone just told you no. You get 3 tries to change their mind. A new person every day.">
-<meta name="theme-color" content="#2F47E8">
+<meta name="theme-color" content="#F4EFE7">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../favicon.png?v=5">
 <link rel="shortcut icon" href="../favicon.png?v=5">
@@ -239,6 +239,79 @@ textarea::placeholder{color:#8A8FA3}
 .locked{background:var(--soft);border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:700px){.stage{height:380px}.wrap{padding-block:24px 36px}}
+
+/* ---------- quiet room: calmer page, fewer boxes, the character's room is the only loud thing ---------- */
+:root{--page:#F4EFE7;--ink2:#1E1B18;--line:#DDD3C5;--muted:#6F675E}
+body{background:var(--page);color:var(--ink2)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:1;gap:18px;padding-block:18px 36px}
+.brand{color:var(--ink2);font-size:19px}
+.brand small{color:var(--muted);letter-spacing:.04em;text-transform:none;font-size:13px;font-weight:500;margin-top:4px}
+.pip{width:26px;height:19px;border-width:2px;border-radius:5px;box-shadow:none;background:#fff}
+.pip::before,.pip::after{width:11px;height:2px;top:2px}
+.pip.used{background:var(--line);transform:none}
+.goal{background:none;border:0;box-shadow:none;padding:0 2px;display:block}
+.goal>div{font-family:var(--disp);font-weight:700;font-size:23px;line-height:1.2;letter-spacing:-.02em}
+.goal .sub{display:block;font-family:var(--body);font-weight:500;font-size:14px;color:var(--muted);letter-spacing:0;margin-top:4px}
+.goal .hint{display:none}
+.stage{border:0;border-radius:22px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 34px -14px rgba(60,40,20,.35)}
+.notice{right:4px;left:auto;top:112px;width:80px;transform:rotate(4deg);z-index:1}
+#frank{width:236px;margin-left:-136px}
+.notice .new{font-size:16px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--ink2);outline-offset:3px}
+.compose:focus-within{border-color:var(--ink2)}
+textarea:focus-visible{outline:0}
+.bubble{border-width:2px;border-radius:16px;box-shadow:0 6px 16px -8px rgba(0,0,0,.35);font-family:var(--body);font-weight:600;font-size:17px;line-height:1.35;letter-spacing:0;padding:10px 14px}
+.bubble::after{border-width:2px}
+.bubble .who{font-size:11px;margin-bottom:2px}
+.meter{background:none;border:0;box-shadow:none;padding:0 2px;margin-top:-6px}
+.mrow{margin-bottom:6px}
+.mlabel{font-size:12px;letter-spacing:.06em;font-weight:600}
+.mstate{font-size:16px;font-weight:700}
+.bar{height:10px;border:0;background:#E6DDD0}
+.fill{background:var(--bg);border-right:0;border-radius:999px}
+.fill.full{background:#2F9E6B}
+.ticks,.pct{display:none}
+.ends{font-size:12px;font-weight:600;margin-top:5px}
+.clues{background:none;border:0;border-radius:0;box-shadow:none;padding:14px 2px 0;border-top:1px solid var(--line)}
+.clues li{font-weight:500;font-size:15px;line-height:1.45;padding-left:16px;color:#3A342E}
+.clues li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bg);top:.55em}
+.clues ul{gap:8px}
+.mine{background:var(--ink2);border-radius:18px 18px 6px 18px}
+.compose{border:1.5px solid var(--line);box-shadow:0 8px 20px -14px rgba(60,40,20,.4);border-radius:18px}
+.count{visibility:hidden}
+.btn{border:0;box-shadow:none;background:var(--ink2);color:var(--page);border-radius:999px;font-size:16px;font-weight:700;padding:11px 24px}
+.btn:active{transform:scale(.97);box-shadow:none}
+.btn.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.note{color:var(--muted)}
+.donebar{border:1.5px solid var(--line);box-shadow:none}
+/* end sheet */
+.veil{background:rgba(30,24,18,.45)}
+.sheet{background:var(--page);border:0;box-shadow:0 20px 60px -20px rgba(0,0,0,.5);border-radius:26px;padding:24px 20px 20px}
+.x{border:1.5px solid var(--line);width:34px;height:34px;font-size:16px}
+.stamp{font-size:24px;border-width:3px}
+.sheet h2{font-size:26px}
+.grade{border:0;background:var(--ink2);color:var(--page);font-size:14px}
+.think{background:none;border:0;border-left:3px solid var(--bg);border-radius:0;padding:4px 0 4px 14px;font-weight:500;font-size:16px}
+.quote{background:#fff;border:1.5px solid var(--line);font-weight:600}
+.chip{border:0;background:#D7EFE2;font-weight:600}
+.chip.hid{background:none;border:1.5px dashed var(--line)}
+.remind{background:#fff;border:1.5px solid var(--line)}
+.left{border:0;background:#fff;font-weight:600;font-size:14px}
+.streak{border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.people .pp,.wall li,.turns li{border:1.5px solid var(--line)}
+.wall li{background:#fff}
+.card-prev{border:1.5px solid var(--line)}
+.locked{border:1.5px dashed var(--line);background:#fff}
+.actions .btn.wide:not(.alt){color:var(--page)}
+.actions a.btn{text-decoration:none}
+.card-prev{display:none}
+.more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.more summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font-size:20px;font-weight:500;color:var(--muted)}
+.more[open] summary::after{content:"–"}
 </style>
 
 </head><body>
@@ -248,7 +321,7 @@ textarea::placeholder{color:#8A8FA3}
     <div class="pips" aria-label="Messages left"><span class="pip" id="p0"></span><span class="pip" id="p1"></span><span class="pip" id="p2"></span></div>
   </header>
 
-  <div class="goal"><div><span id="goal"></span> You have 3 messages to get a yes.<span class="hint" id="hint"></span></div></div>
+  <div class="goal"><div><span id="goal"></span><span class="sub">3 messages to get a yes.</span><span class="hint" id="hint"></span></div></div>
 
   <section class="stage" id="stage" aria-label="Today's character">
     <div class="bubble" id="bubble" aria-live="polite"><span class="who" id="who"></span><span id="say"></span></div>
@@ -335,45 +408,41 @@ function rig(a) {
   };
   // traced from the Open Peeps "Device" bust (CC0): phone tilted back, back of the hand toward us,
   // four fingers wrapped across the lower front of the phone, cuff at the wrist, forearm back into the body
-  // traced from the Open Peeps "Coffee" bust (CC0): back of the fist toward us, thumb hooked over the top,
-  // four stacked finger lobes, narrow wrist with a cuff, forearm running back into the body
-  const fistHand = (behind) => {
-    const v = `vector-effect="non-scaling-stroke"`;
-    return `<path d="M92 262 C100 242 116 220 132 205 L140 236 C134 244 128 252 124 262 Z" fill="${sleeve}" ${st(3)}/>` +
-      `<g transform="translate(112.5 141.5) scale(.25)">` + behind +
-      `<path d="M88 248 C120 208 160 160 215 120 C235 100 262 86 292 94 C314 99 334 106 330 120 C327 130 314 132 304 130 C338 134 342 160 320 163 C346 168 346 202 325 206 C346 212 343 244 320 247 C341 254 336 287 300 291 C252 322 172 360 102 374 C92 336 86 290 88 248 Z" fill="${skin}" ${st(3)} ${v}/>` +
-      `<path d="M252 163 H320 M268 206 H325 M274 247 H320" ${st(2.4)} ${v} stroke-linecap="round"/>` +
-      `<path d="M238 120 C262 110 292 114 304 130" fill="none" ${st(2.4)} ${v} stroke-linecap="round"/>` +
-      `<path d="M198 200 C204 214 207 230 204 246" fill="none" ${st(2)} ${v} stroke-linecap="round" opacity=".6"/>` +
-      `<path d="M80 236 C92 270 96 330 110 384" fill="none" ${st(3)} ${v}/>` +
-      `</g>`;
+  // Hands, after unDraw's flat construction: one simple mitten shape, no fussy finger lines, sized to the body
+  // (palm about the width of a mug, forearm nearly as thick as the hand), forearm rising from the bottom edge.
+  const arm = (wx, wy) => {
+    const bx = wx - 46, by = 272, dx = wx - bx, dy = wy - by, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const p = (x, y, k, t = 0) => `${(x + nx * k + dx / L * t).toFixed(1)} ${(y + ny * k + dy / L * t).toFixed(1)}`;
+    const mx = (bx + wx) / 2, my = (by + wy) / 2;
+    return `<path d="M${p(bx, by, -23)} Q${p(mx, my, -21)} ${p(wx, wy, -15)} L${p(wx, wy, 15)} Q${p(mx, my, 22)} ${p(bx, by, 24)} Z" fill="${sleeve}" ${st(3)} stroke-linejoin="round"/>` +
+      `<path d="M${p(wx, wy, -15, -6)} L${p(wx, wy, 15, -6)}" ${st(2.5)} stroke-linecap="round"/>`;
   };
-  const phoneHand = (body, screen, extra = "", object = "") => {
-    const v = `vector-effect="non-scaling-stroke"`;
-    return `<path d="M128 219 C112 226 100 244 92 262 L131 262 C133 258 135 255 136 252 Z" fill="${sleeve}" ${st(3)}/>` +
-      `<g transform="translate(118.4 140.5) scale(.16)">` +
-      (object || `<path d="M445 100 L708 122 L495 568 L232 546 Z" fill="${body}" ${st(3)} ${v} stroke-linejoin="round"/>` +
-      `<path d="M466 128 L680 146 L484 545 L272 528 Z" fill="${screen}"/>`) + extra +
-      `<path d="M60 495 C110 430 170 375 260 352 C330 335 400 318 440 328 C470 338 465 372 430 378 C470 380 525 400 522 428 C520 455 470 462 440 465 C495 470 510 490 505 508 C500 525 460 530 430 532 C470 538 480 552 440 554 C390 560 330 585 290 600 C265 615 262 640 230 655 C190 670 140 680 105 698 C80 640 60 570 60 495 Z" fill="${skin}" ${st(3)} ${v}/>` +
-      `<path d="M250 425 C320 405 380 395 430 378 M295 492 C350 482 400 470 440 465 M300 548 C350 540 395 535 430 532" fill="none" ${st(2.4)} ${v} stroke-linecap="round"/>` +
-      `<path d="M50 492 C40 560 60 640 100 704" fill="none" ${st(3.2)} ${v} stroke-linecap="round"/>` +
-      `</g>`;
+
+  // back of the hand toward us, fingers laid across the front of the object, fingertips curling round its right edge
+  const mitten = (Lx, T, R, B) => {
+    const h = B - T;
+    return arm(Lx + 10, B - 4) +
+      `<path d="M${Lx + 6} ${B} C${Lx - 2} ${B - 10} ${Lx - 2} ${T + 10} ${Lx + 10} ${T + 4} C${Lx + 20} ${T - 2} ${R - 16} ${T - 2} ${R - 6} ${T + 2} C${R + 2} ${T + 5} ${R + 2} ${T + h * .36} ${R - 6} ${T + h * .36} C${R + 1} ${T + h * .4} ${R + 1} ${T + h * .7} ${R - 7} ${T + h * .7} C${R - 1} ${T + h * .74} ${R - 2} ${B - 2} ${R - 12} ${B} C${R - 24} ${B + 4} ${Lx + 20} ${B + 4} ${Lx + 6} ${B} Z" fill="${skin}" ${st(3)} stroke-linejoin="round"/>` +
+      `<path d="M${R - 6} ${T + h * .36} C${R - 14} ${T + h * .36} ${R - 22} ${T + h * .34} ${R - 27} ${T + h * .33} M${R - 7} ${T + h * .7} C${R - 15} ${T + h * .7} ${R - 22} ${T + h * .68} ${R - 26} ${T + h * .66}" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
   };
+  // a fist round a handle: one rounded mass, thumb laid over the top, two short creases on the gripping side
+  const fist = (cx, cy) => arm(cx - 10, cy + 20) +
+    `<path d="M${cx - 20} ${cy - 8} C${cx - 20} ${cy - 20} ${cx - 8} ${cy - 24} ${cx + 4} ${cy - 22} C${cx + 16} ${cy - 22} ${cx + 22} ${cy - 14} ${cx + 22} ${cy - 4} C${cx + 24} ${cy + 6} ${cx + 22} ${cy + 16} ${cx + 16} ${cy + 20} C${cx + 6} ${cy + 26} ${cx - 10} ${cy + 24} ${cx - 18} ${cy + 14} C${cx - 24} ${cy + 6} ${cx - 22} ${cy - 2} ${cx - 20} ${cy - 8} Z" fill="${skin}" ${st(3)}/>` +
+    `<path d="M${cx - 8} ${cy - 18} C${cx - 4} ${cy - 28} ${cx + 18} ${cy - 28} ${cx + 22} ${cy - 18} C${cx + 24} ${cy - 12} ${cx + 18} ${cy - 9} ${cx + 12} ${cy - 10} C${cx + 4} ${cy - 11} ${cx - 4} ${cy - 11} ${cx - 8} ${cy - 18} Z" fill="${skin}" ${st(2.8)}/>` +
+    `<path d="M${cx + 22} ${cy + 3} L${cx + 13} ${cy + 3} M${cx + 19} ${cy + 13} L${cx + 11} ${cy + 13}" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
   const pr = a.prop || {};
-  if (pr.type === "mug") prop = fistHand(
-    `<path d="M330 105 L490 115 C500 200 495 290 470 325 C440 347 360 347 335 320 Z" fill="#fff" ${st(3)} vector-effect="non-scaling-stroke"/>` +
-    `<path d="M352 140 H476" ${st(2)} vector-effect="non-scaling-stroke" opacity=".25"/>` +
-    `<text x="412" y="205" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="52" fill="${K}">${pr.top || ""}</text>` +
-    `<text x="412" y="262" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="30" textLength="130" lengthAdjust="spacingAndGlyphs" fill="${K}">${pr.text || ""}</text>`);
-  if (pr.type === "clipboard") prop = phoneHand("", "", "", `<path d="M470 40 L780 66 L540 600 L230 574 Z" fill="#B07A4A" ${st(3)} vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M494 78 L746 100 L534 570 L276 548 Z" fill="#fff" ${st(2)} vector-effect="non-scaling-stroke"/><path d="M570 30 L690 40 L684 82 L564 72 Z" fill="#9AA0A6" ${st(2.5)} vector-effect="non-scaling-stroke"/><text x="600" y="160" transform="rotate(5 600 150)" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="50" fill="${K}">${pr.text || ""}</text><path d="M510 210 L690 225 M490 260 L660 274 M470 310 L600 321" ${st(2.2)} vector-effect="non-scaling-stroke"/>`);
+  if (pr.type === "mug") prop =
+    `<path d="M192 168 C174 168 172 198 192 198" fill="none" ${st(10)}/><path d="M192 168 C174 168 172 198 192 198" fill="none" stroke="#fff" stroke-width="4"/>` +
+    `<rect x="190" y="156" width="48" height="54" rx="7" fill="#fff" ${st(3.5)}/><path d="M195 165 H233" ${st(2)} opacity=".25"/>` +
+    `<text x="215" y="185" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" fill="${K}">${pr.top || ""}</text><text x="215" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" textLength="38" lengthAdjust="spacingAndGlyphs" fill="${K}">${pr.text || ""}</text>` +
+    fist(172, 186);
+  if (pr.type === "clipboard") prop = `<rect x="176" y="146" width="74" height="110" rx="5" fill="#B07A4A" ${st(3.5)}/><rect x="184" y="158" width="58" height="98" fill="#fff" ${st(2.5)}/><rect x="198" y="138" width="30" height="14" rx="3" fill="#9AA0A6" ${st(2.5)}/><text x="213" y="176" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9" fill="${K}">${pr.text || ""}</text><path d="M192 188 H234 M192 198 H234 M192 208 H224" ${st(2)}/>` + mitten(170, 196, 228, 240);
   if (pr.type === "badge") prop = `<path d="M112 176 L126 214 M148 176 L134 214" ${st(2.5)}/><rect x="112" y="212" width="36" height="26" rx="4" fill="#fff" ${st(2.5)}/><text x="130" y="229" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="${K}">${pr.text || ""}</text>`;
-  if (pr.type === "phone") prop = phoneHand("#1B1B1F", "#7FB8FF");
+  if (pr.type === "phone") prop = `<rect x="188" y="144" width="40" height="80" rx="8" fill="#1B1B1F" ${st(3)}/><rect x="193" y="152" width="30" height="62" rx="3" fill="#7FB8FF"/><path d="M202 148 H214" stroke="#555" stroke-width="2" stroke-linecap="round"/>` + mitten(182, 186, 231, 230);
   if (pr.type === "headset") prop = `<path d="M66 104 C62 22 198 22 194 104" fill="none" ${st(5)}/><rect x="58" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><rect x="184" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><path d="M68 124 C72 150 92 160 108 156" fill="none" ${st(3)}/><circle cx="110" cy="156" r="5" fill="#2B2B2B" ${st(2)}/>`;
-  if (pr.type === "wrench") prop = fistHand(`<g transform="translate(250 650) rotate(12)"><rect x="-30" y="-640" width="60" height="660" rx="26" fill="#B8BEC6" ${st(3)} vector-effect="non-scaling-stroke"/><path d="M-70 -620 C-95 -685 -62 -745 -30 -765 L-30 -685 L30 -685 L30 -765 C62 -745 95 -685 70 -620 Z" fill="#B8BEC6" ${st(3)} vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`);
-    `<g transform="rotate(30 166 214)"><rect x="158" y="150" width="16" height="104" rx="6" fill="#B8BEC6" ${st(3)}/><path d="M150 152 C146 128 160 118 166 118 C172 118 186 128 182 152 L174 156 L174 138 L158 138 L158 156 Z" fill="#B8BEC6" ${st(3)}/></g>` +
-    `<path d="M148 206 C147 196 156 191 166 193 C175 194 180 200 180 207 L180 224 C180 234 172 240 162 238 C153 236 147 230 147 221 Z" fill="${skin}" ${st(3)}/><path d="M170 209 H180 M169 218 H180 M171 227 H179" ${st(2.2)} stroke-linecap="round"/><path d="M150 205 C153 196 163 193 173 197" fill="none" ${st(2.5)} stroke-linecap="round"/>`;
-  if (pr.type === "pad") prop = phoneHand("#2B2B2B", "#2B2B2B", `<path d="M480 92 L640 106 L650 52 L490 38 Z" fill="#fff" ${st(2)} vector-effect="non-scaling-stroke"/><path d="M482 142 L666 158 L612 272 L428 256 Z" fill="#9FE3B5"/><text x="548" y="226" transform="rotate(5 548 210)" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="62" fill="${K}">${pr.text || ""}</text>`);
-  if (pr.type === "book") prop = phoneHand("", "", "", `<path d="M790 70 L812 88 L572 620 L548 602 Z" fill="#F4EBDD" ${st(2)} vector-effect="non-scaling-stroke"/><path d="M470 40 L780 66 L540 600 L230 574 Z" fill="#C0263B" ${st(3)} vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M520 44 L280 578" ${st(2.5)} vector-effect="non-scaling-stroke"/><path d="M560 150 L720 164 M545 205 L680 217" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`);
+  if (pr.type === "wrench") prop = `<g transform="rotate(16 186 190)"><rect x="179" y="116" width="14" height="140" rx="6" fill="#B8BEC6" ${st(3)}/><path d="M172 122 C166 100 178 88 186 86 C194 88 206 100 200 122 L193 126 L193 106 L179 106 L179 126 Z" fill="#B8BEC6" ${st(3)} stroke-linejoin="round"/></g>` + fist(180, 196);
+  if (pr.type === "pad") prop = `<rect x="194" y="134" width="34" height="14" fill="#fff" ${st(2.5)}/><rect x="186" y="144" width="48" height="90" rx="8" fill="#2B2B2B" ${st(3)}/><rect x="193" y="152" width="34" height="22" rx="2" fill="#9FE3B5"/><text x="210" y="167" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9" fill="${K}">${pr.text || ""}</text><circle cx="200" cy="184" r="3.5" fill="#fff"/><circle cx="210" cy="184" r="3.5" fill="#fff"/><circle cx="220" cy="184" r="3.5" fill="#fff"/>` + mitten(180, 192, 237, 236);
+  if (pr.type === "book") prop = `<rect x="242" y="150" width="7" height="94" fill="#F4EBDD" ${st(2)}/><rect x="178" y="144" width="66" height="104" rx="3" fill="#C0263B" ${st(3.5)}/><path d="M187 144 V248" ${st(2.5)}/><path d="M198 166 H234 M198 177 H224" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>` + mitten(172, 194, 230, 238);
   const glasses = a.glasses ? `<g fill="none" ${st(3.5)}><rect x="91" y="90" width="34" height="28" rx="9"/><rect x="135" y="90" width="34" height="28" rx="9"/><path d="M125 101 Q130 97 135 101"/><path d="M91 100 L74 97"/><path d="M169 100 L186 97"/></g>` : "";
   return `${back}${body}
     <rect x="112" y="150" width="36" height="30" fill="${sk2}" ${st(3)}/>
@@ -414,7 +483,7 @@ function setupCharacter(c) {
   r.setProperty("--wall2", (sc.wall || [])[1] || "#2A40D6"); r.setProperty("--floor", sc.floor || "#1E2FA8");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sc.bg || "#2F47E8");
   $("dayline").textContent = `${weekday()} · ${c.name}: ${c.title}` + (roundNow() > 1 ? " · practice" : "");
-  $("goal").innerHTML = c.goal; $("hint").textContent = "Read what you notice below. The clues are real.";
+  $("goal").innerHTML = c.goal; $("hint").textContent = "";
   $("clueList").innerHTML = (c.notice || []).map(n => `<li>${esc(n)}</li>`).join("");
   $("who").textContent = `${c.name} · ${c.role}`;
   const parts = sceneHTML(sc); $("scene").innerHTML = parts.back; $("front").innerHTML = parts.front;
@@ -618,7 +687,7 @@ function faceImage() {
   return new Promise(res => {
     const live = $("frank"), src = live.cloneNode(true);
     const L = live.querySelectorAll("*"), C = src.querySelectorAll("*");
-    L.forEach((el, i) => { const st = getComputedStyle(el); if (C[i]) { C[i].style.opacity = st.opacity; if (st.display === "none" || st.visibility === "hidden") C[i].style.display = "none"; } });
+    L.forEach((el, i) => { const st = getComputedStyle(el); if (C[i]) { C[i].style.opacity = st.opacity; C[i].style.transformBox = st.transformBox; C[i].style.transformOrigin = st.transformOrigin; C[i].style.transform = st.transform === "none" ? "" : st.transform; C[i].style.transition = "none"; C[i].style.animation = "none"; if (st.display === "none" || st.visibility === "hidden") C[i].style.display = "none"; } });
     src.setAttribute("xmlns", "http://www.w3.org/2000/svg"); src.setAttribute("width", "520"); src.setAttribute("height", "500"); src.removeAttribute("class");
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(src));
     const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url;
@@ -729,16 +798,17 @@ function end(win, restored) {
     <div class="sq" aria-label="Your messages">${S.squares}</div>
     ${streakNow() > 1 ? `<span class="streak">🔥 ${streakNow()} days in a row</span>` : ""}
     ${practice ? '<span class="practice">Practice round. Your first go is your score.</span>' : ""}
-    <div class="remind" id="remind" hidden></div>
-    <p class="left ${triesLeft() ? "" : "none"}">${triesLeft() ? `You have ${triesLeft()} ${triesLeft() === 1 ? "retry" : "retries"} left today.` : `No retries left today. A new character comes in ${untilTomorrow()}.`}</p>
+    ${S.thinking ? `<div class="think"><small>What ${esc(CH.name)} was really thinking</small>${esc(S.thinking)}</div>` : ""}
     ${line ? `<div class="quote"><small>${win ? "The line that worked" : "Your best line"}</small>${esc(line)}</div>` : ""}
     <div class="found"><p>You found ${S.found.length} of ${S.total} weak spots.</p>
       <div class="chips">${S.found.map(id => `<span class="chip">${esc(S.labels[id] || "")}</span>`).join("")}${missed.length ? missed.map(s => `<span class="chip hid">${esc(s.label)}</span>`).join("") : Array.from({ length: hidden }, () => '<span class="chip hid">Hidden</span>').join("")}</div>
       ${missed.length ? `<p class="wstat">The dashed ones were clued in what you noticed.${S.soreSpot ? ` ${esc(CH.name)}'s sore spot: ${esc(S.soreSpot.toLowerCase())}.` : ""}</p>` : ""}</div>
-    ${S.thinking ? `<div class="think"><small>What ${esc(CH.name)} was really thinking</small>${esc(S.thinking)}</div>` : ""}
+    ${triesLeft() ? "" : `<p class="left none">No retries left today. A new character comes in ${untilTomorrow()}.</p>`}
+    <details class="more"><summary>Your messages, and how others beat ${esc(CH.name)}</summary>
     ${reviewHTML()}
     <p class="rh">How people beat ${esc(CH.name)} today</p>
     ${wallOpen ? '<p class="wstat" id="wstat">Loading...</p><ol class="wall" id="wall"></ol>' : `<p class="locked">Winning lines unlock after your last retry, so your next go is all yours.</p>`}
+    </details>
     <div class="card-prev" id="cardPrev"><span>Making your result card...</span></div>
     <div class="actions">
       <button class="btn wide" id="shareImg" type="button">Share my result</button>
@@ -746,6 +816,7 @@ function end(win, restored) {
       <a class="btn alt" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener" id="postx">Post on X</a>
       ${triesLeft() > 0 ? `<button class="btn alt wide" id="retry" type="button">Retry (${triesLeft()} ${triesLeft() === 1 ? "retry" : "retries"} left)</button>` : ""}
     </div>
+    <div class="remind" id="remind" hidden></div>
     ${record().length ? `<button class="btn alt wide" id="peopleBtn" type="button" style="margin-top:10px;width:100%">People you've met (${record().length})</button><div class="people" id="people" hidden></div>` : ""}
     <p class="next">New character in <b id="cd">${untilTomorrow()}</b></p>`;
   $("veil").hidden = false;
