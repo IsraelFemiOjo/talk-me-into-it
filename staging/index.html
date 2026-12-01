@@ -7,6 +7,9 @@
 <link rel="icon" type="image/png" href="../favicon.png?v=5">
 <link rel="shortcut icon" href="../favicon.png?v=5">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=5">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talk Me Into It">
 <link rel="canonical" href="https://israelfemiojo.github.io/talk-me-into-it/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Talk Me Into It">
@@ -190,6 +193,13 @@ textarea::placeholder{color:#8A8FA3}
 .dbb{display:flex;gap:8px;flex-shrink:0}
 .dbb .btn{padding:9px 14px;font-size:16px}
 .next{margin-top:16px;text-align:center;font-weight:700;font-size:15px}
+/* come back tomorrow: reminders and WhatsApp */
+.remind{margin-top:16px;background:var(--soft);border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+.remind .rh{margin:0}
+.remind .btn{width:100%;box-sizing:border-box;text-align:center;text-decoration:none;display:block;color:var(--ink)}
+.remind .wa{background:#25D366}
+.rm-on,.rm-tip{margin:0;font-weight:600;font-size:15px;line-height:1.4}
+.linkish{background:none;border:0;padding:0;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;justify-self:start}
 .next b{font-family:var(--disp);font-weight:800;font-variant-numeric:tabular-nums}
 .x{position:absolute;right:12px;top:12px;width:38px;height:38px;border:2.5px solid var(--ink);border-radius:50%;background:#fff;font-weight:800;font-size:18px;line-height:1}
 .donebar{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
@@ -367,7 +377,8 @@ function fill(t, n, pct) { return t.replace("{n}", `${n} message${n > 1 ? "s" : 
 const CONFIG = {
   api: "https://three-messages-staging.israelfemiojo9.workers.dev/",               // the Cloudflare Worker address, e.g. https://talk-me-into-it.yourname.workers.dev
   site: "israelfemiojo.github.io/talk-me-into-it",  // shown in the share post
-  goatcounter: "talkmeintoit",                     // your GoatCounter code, counts plays, wins, retries and shares
+  goatcounter: "talkmeintoit",
+  whatsapp: "",                                    // WhatsApp Channel invite link; the button only shows when this is filled in                     // your GoatCounter code, counts plays, wins, retries and shares
 };
 const ASK = new URLSearchParams(location.search).get("round");   // staging only: ?round=3 plays round 3
 let DAY = null;                                                   // the server decides the day
@@ -661,6 +672,7 @@ function end(win, restored) {
     <h2>${esc(fill(win ? CH.headline.win : CH.headline.lose, n, S.meter))}${S.grade ? `<span class="grade">${esc(S.grade)}</span>` : ""}</h2>
     <div class="sq" aria-label="Your messages">${S.squares}</div>
     ${practice ? '<span class="practice">Practice round. Your first go is your score.</span>' : ""}
+    <div class="remind" id="remind" hidden></div>
     <p class="left ${triesLeft() ? "" : "none"}">${triesLeft() ? `You have ${triesLeft()} ${triesLeft() === 1 ? "retry" : "retries"} left today.` : `No retries left today. A new character comes in ${untilTomorrow()}.`}</p>
     ${line ? `<div class="quote"><small>${win ? "The line that worked" : "Your best line"}</small>${esc(line)}</div>` : ""}
     <div class="found"><p>You found ${S.found.length} of ${S.total} weak spots.</p>
@@ -682,10 +694,69 @@ function end(win, restored) {
   if ($("retry")) $("retry").onclick = retry;
   $("closeSheet").onclick = () => { $("veil").hidden = true; };
   doneBar(win);
+  renderRemind();
   if (wallOpen) loadWall(win ? line : null);
   $("postx").onclick = () => track("post-x");
   if (win && !restored) confetti();
 }
+/* ---------- daily reminders ---------- */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+function b64ToU8(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function swReady() {
+  return Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("sw")), 6000))]);
+}
+async function pushState() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return isIOS && !isStandalone ? "ios-install" : "none";
+  if (Notification.permission === "denied") return "blocked";
+  try { const reg = await swReady(); return (await reg.pushManager.getSubscription()) ? "on" : "ready"; } catch (e) { return "none"; }
+}
+async function renderRemind(note) {
+  const box = $("remind"); if (!box) return;
+  const st = await pushState();
+  const wa = CONFIG.whatsapp ? `<a class="btn alt wa" href="${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener" id="waBtn">Join on WhatsApp</a>` : "";
+  const main = {
+    on: `<p class="rm-on">🔔 Reminders are on. A new character every morning at 9.</p><button class="linkish" id="rmOff" type="button">Turn reminders off</button>`,
+    ready: `<button class="btn wide" id="rmOn" type="button">🔔 Remind me daily</button>`,
+    "ios-install": `<p class="rm-tip">Want a reminder every morning? On iPhone tap <b>Share</b>, then <b>Add to Home Screen</b>, then open the game from your home screen.</p>`,
+    blocked: `<p class="rm-tip">Notifications are blocked for this site. Allow them in your browser settings to get a daily reminder.</p>`,
+  }[st] || "";
+  if (!main && !wa) { box.hidden = true; return; }
+  box.innerHTML = `<p class="rh">A new character every day</p>${note ? `<p class="rm-tip">${esc(note)}</p>` : ""}${main}${wa}`;
+  box.hidden = false;
+  if ($("rmOn")) $("rmOn").onclick = remindOn;
+  if ($("rmOff")) $("rmOff").onclick = remindOff;
+  if ($("waBtn")) $("waBtn").onclick = () => track("whatsapp-join");
+}
+async function remindOn() {
+  track("remind-tap");
+  $("rmOn").disabled = true; $("rmOn").textContent = "Turning on...";
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { track("remind-declined"); return renderRemind(); }
+    const reg = await swReady();
+    const api = CONFIG.api.replace(/\/?$/, "/");
+    const { key } = await (await fetch(api + "push/key")).json();
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+    const r = await fetch(api + "push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON() }) });
+    if (!r.ok) throw new Error("subscribe");
+    track("remind-on");
+    renderRemind();
+  } catch (e) { renderRemind("Couldn't turn reminders on. Please try again."); }
+}
+async function remindOff() {
+  try {
+    const reg = await swReady(), sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      await fetch(CONFIG.api.replace(/\/?$/, "/") + "push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+      await sub.unsubscribe();
+    }
+    track("remind-off");
+  } catch (e) {}
+  renderRemind();
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
 function reviewHTML() {
   if (!S.turns || !S.turns.length) return "";
   const chips = t => t.wasted ? '<span class="z">0 Wasted turn</span>'
