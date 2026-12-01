@@ -714,15 +714,15 @@ async function pushState() {
 async function renderRemind(note) {
   const box = $("remind"); if (!box) return;
   const st = await pushState();
-  const wa = CONFIG.whatsapp ? `<a class="btn alt wa" href="${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener" id="waBtn">Join on WhatsApp</a>` : "";
+  const wa = CONFIG.whatsapp ? `<a class="btn alt wa" href="${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener" id="waBtn">Join the WhatsApp Channel</a>` : "";
   const main = {
-    on: `<p class="rm-on">🔔 Reminders are on. A new character every morning at 9.</p>${/\/staging\//.test(location.pathname) ? `<button class="btn alt" id="rmTest" type="button">Send me a test notification now</button>` : ""}<button class="linkish" id="rmOff" type="button">Turn reminders off</button>`,
-    ready: `<button class="btn wide" id="rmOn" type="button">🔔 Remind me daily</button>`,
-    "ios-install": `<p class="rm-tip">Want a reminder every morning? On iPhone tap <b>Share</b>, then <b>Add to Home Screen</b>, then open the game from your home screen.</p>`,
-    blocked: `<p class="rm-tip">Notifications are blocked for this site. Allow them in your browser settings to get a daily reminder.</p>`,
+    on: `<p class="rm-on">🔔 Post notif is on. The next character drops at 9am.</p>${/\/staging\//.test(location.pathname) ? `<button class="btn alt" id="rmTest" type="button">Send me a test notification now</button>` : ""}<button class="linkish" id="rmOff" type="button">Turn off post notif</button>`,
+    ready: `<p class="rm-tip">Turn on post notif to know when they drop.</p><button class="btn wide" id="rmOn" type="button">🔔 Turn it on</button>`,
+    "ios-install": `<p class="rm-tip">On iPhone, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open the game from your home screen to turn on post notif.</p>`,
+    blocked: `<p class="rm-tip">Notifications are blocked for this site. Allow them in your browser settings to turn on post notif.</p>`,
   }[st] || "";
   if (!main && !wa) { box.hidden = true; return; }
-  box.innerHTML = `<p class="rh">A new character every day</p>${note ? `<p class="rm-tip">${esc(note)}</p>` : ""}${main}${wa}`;
+  box.innerHTML = `<p class="rh">Think you can beat the next character?</p>${note ? `<p class="rm-tip">${esc(note)}</p>` : ""}${main}${wa}`;
   box.hidden = false;
   if ($("rmOn")) $("rmOn").onclick = remindOn;
   if ($("rmOff")) $("rmOff").onclick = remindOff;
@@ -747,7 +747,7 @@ async function remindOn() {
     if (!r.ok) throw new Error("subscribe");
     track("remind-on");
     renderRemind();
-  } catch (e) { renderRemind("Couldn't turn reminders on. Please try again."); }
+  } catch (e) { renderRemind("Couldn't turn on post notif. Please try again."); }
 }
 async function remindOff() {
   try {
