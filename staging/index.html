@@ -257,7 +257,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z
 .goal .hint{display:none}
 .stage{border:0;border-radius:22px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 34px -14px rgba(60,40,20,.35)}
 .notice{right:4px;left:auto;top:112px;width:86px;padding:8px 6px 9px;transform:rotate(4deg);z-index:1}
-#frank{width:236px;margin-left:-136px}
+#frank{width:214px;margin-left:-118px}
 .notice .new{font-size:15px;letter-spacing:-.02em}
 :focus-visible{outline:2px solid var(--ink2);outline-offset:3px}
 .compose:focus-within{border-color:var(--ink2)}
@@ -327,7 +327,7 @@ textarea:focus-visible{outline:0}
     <div class="bubble" id="bubble" aria-live="polite"><span class="who" id="who"></span><span id="say"></span></div>
     <div id="scene"></div>
     <div class="notice" aria-hidden="true"><div class="h" id="sgT"></div><div class="old" id="sgO"></div><div class="new" id="sgN"></div><div class="d" id="sgS"></div></div>
-    <svg id="frank" class="breathe" viewBox="0 0 260 250" aria-hidden="true"></svg>
+    <svg id="frank" class="breathe" viewBox="0 0 260 320" aria-hidden="true"></svg>
     <div id="front"></div>
     <div class="floor"></div>
   </section>
@@ -369,12 +369,12 @@ function rig(a) {
   if (a.hair === "long") back = `<path d="M62 112 C56 48 96 26 130 28 C164 26 204 48 198 112 L206 200 C178 212 82 212 54 200 Z" fill="${hc}" ${st(3.5)}/>`;
   if (a.hair === "curly") back = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const t = Math.PI * (1.05 + i * 0.1125); return `<circle cx="${130 + Math.cos(t) * 64}" cy="${100 + Math.sin(t) * 66}" r="22" fill="${hc}" ${st(3)}/>`; }).join("");
   // body
-  const torso = `<path d="M32 252 C36 196 74 172 130 172 C186 172 224 196 228 252 Z" fill="${oc}" ${st(3.5)}/>`;
+  const torso = `<path d="M30 322 C30 196 74 172 130 172 C186 172 230 196 230 322 Z" fill="${oc}" ${st(3.5)}/>`;
   if (a.outfit === "suit") body = torso + `<path d="M108 174 L130 212 L152 174 Z" fill="#fff" ${st(3)}/><path d="M102 177 L126 214 M158 177 L134 214" fill="none" ${st(3)}/>`;
   else if (a.outfit === "hoodie") body = `<path d="M84 186 C84 150 176 150 176 186 Z" fill="${shade(oc, -0.12)}" ${st(3)}/>` + torso + `<path d="M104 176 C112 198 148 198 156 176" fill="none" ${st(3)}/><path d="M118 194 L116 222 M142 194 L144 222" ${st(2.5)}/><circle cx="116" cy="224" r="3" fill="${K}"/><circle cx="144" cy="224" r="3" fill="${K}"/>`;
   else if (a.outfit === "tshirt") body = torso + `<path d="M106 176 C112 194 148 194 154 176" fill="${sk2}" ${st(3)}/>` + (a.chest ? `<text x="130" y="232" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" letter-spacing="1.5" fill="#fff">${a.chest}</text>` : "");
   else if (a.outfit === "uniform") body = torso + `<path d="M108 174 L130 208 L152 174 Z" fill="#fff" ${st(3)}/><path d="M112 184 L130 204 L148 184 L140 214 L120 214 Z" fill="${a.accent || "#E4572E"}" ${st(2.5)}/>`;
-  else body = torso + `<path d="M104 174 L130 222 L156 174 Z" fill="#fff" ${st(3)}/><path d="M130 222 L130 252" ${st(3)}/><circle cx="120" cy="232" r="3.5" fill="${K}"/><circle cx="120" cy="246" r="3.5" fill="${K}"/>`;
+  else body = torso + `<path d="M104 174 L130 222 L156 174 Z" fill="#fff" ${st(3)}/><path d="M130 222 L130 322" ${st(3)}/><circle cx="120" cy="232" r="3.5" fill="${K}"/><circle cx="120" cy="246" r="3.5" fill="${K}"/>`;
   // hair on top
   if (a.hair === "bald") hairFront = `<path d="M72 96 C70 72 80 60 92 56 C86 70 86 84 88 98 Z" fill="${hc}" ${st(3)}/><path d="M188 96 C190 72 180 60 168 56 C174 70 174 84 172 98 Z" fill="${hc}" ${st(3)}/><ellipse cx="112" cy="54" rx="14" ry="7" fill="#fff" opacity=".45" transform="rotate(-18 112 54)"/>`;
   const cap = `<path d="M70 104 C62 50 100 32 130 34 C160 32 198 50 190 104 C184 82 170 64 150 62 C136 70 112 70 98 63 C84 70 74 86 70 104 Z" fill="${hc}" ${st(3)}/>`;
@@ -430,19 +430,33 @@ function rig(a) {
     `<path d="M${cx - 20} ${cy - 8} C${cx - 20} ${cy - 20} ${cx - 8} ${cy - 24} ${cx + 4} ${cy - 22} C${cx + 16} ${cy - 22} ${cx + 22} ${cy - 14} ${cx + 22} ${cy - 4} C${cx + 24} ${cy + 6} ${cx + 22} ${cy + 16} ${cx + 16} ${cy + 20} C${cx + 6} ${cy + 26} ${cx - 10} ${cy + 24} ${cx - 18} ${cy + 14} C${cx - 24} ${cy + 6} ${cx - 22} ${cy - 2} ${cx - 20} ${cy - 8} Z" fill="${skin}" ${st(3)}/>` +
     `<path d="M${cx - 8} ${cy - 18} C${cx - 4} ${cy - 28} ${cx + 18} ${cy - 28} ${cx + 22} ${cy - 18} C${cx + 24} ${cy - 12} ${cx + 18} ${cy - 9} ${cx + 12} ${cy - 10} C${cx + 4} ${cy - 11} ${cx - 4} ${cy - 11} ${cx - 8} ${cy - 18} Z" fill="${skin}" ${st(2.8)}/>` +
     `<path d="M${cx + 22} ${cy + 3} L${cx + 13} ${cy + 3} M${cx + 19} ${cy + 13} L${cx + 11} ${cy + 13}" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
+  // Held props, after real flat-avatar references (Vecteezy mug bust, Shutterstock phone/clipboard busts):
+  // the object sits low at mid-chest, close against the body, never pushed toward the viewer. The arm hangs from
+  // the shoulder down the side of the body, bends at the elbow and the forearm comes back in across the chest.
+  const armTo = (wx, wy) => { const d = `M66 206 C52 236 48 270 58 284 C70 298 ${wx - 34} ${wy + 14} ${wx} ${wy}`;
+    return `<path d="${d}" fill="none" stroke="${K}" stroke-width="33" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${sleeve}" stroke-width="27" stroke-linecap="round"/>`; };
+  // side-on fist, thumb on top, knuckles toward the object (to the right)
+  const sideFist = (hx, hy) => armTo(hx - 12, hy + 2) +
+    `<path d="M${hx - 14} ${hy - 6} C${hx - 14} ${hy - 14} ${hx - 6} ${hy - 15} ${hx + 2} ${hy - 14} L${hx + 10} ${hy - 13} C${hx + 17} ${hy - 12} ${hx + 18} ${hy - 4} ${hx + 17} ${hy + 2} C${hx + 18} ${hy + 9} ${hx + 15} ${hy + 14} ${hx + 8} ${hy + 14} L${hx - 6} ${hy + 14} C${hx - 13} ${hy + 14} ${hx - 15} ${hy + 6} ${hx - 14} ${hy - 6} Z" fill="${skin}" ${st(2.8)}/>` +
+    `<path d="M${hx + 17} ${hy - 3} L${hx + 9} ${hy - 3} M${hx + 17} ${hy + 6} L${hx + 9} ${hy + 6}" stroke="${K}" stroke-width="2" stroke-linecap="round"/>` +
+    `<path d="M${hx - 8} ${hy - 12} C${hx - 6} ${hy - 20} ${hx + 10} ${hy - 21} ${hx + 14} ${hy - 15} C${hx + 16} ${hy - 11} ${hx + 12} ${hy - 9} ${hx + 8} ${hy - 10} L${hx - 4} ${hy - 9} Z" fill="${skin}" ${st(2.5)}/>`;
+  // flat hand laid over the front of something hugged to the chest, fingers to the right
+  const layHand = (wx, wy) => armTo(wx, wy) +
+    `<path d="M${wx - 4} ${wy - 11} C${wx + 10} ${wy - 14} ${wx + 26} ${wy - 13} ${wx + 32} ${wy - 9} C${wx + 39} ${wy - 5} ${wx + 39} ${wy + 6} ${wx + 32} ${wy + 9} C${wx + 22} ${wy + 13} ${wx + 6} ${wy + 13} ${wx - 4} ${wy + 10} Z" fill="${skin}" ${st(2.8)}/>` +
+    `<path d="M${wx + 34} ${wy - 3} L${wx + 22} ${wy - 3} M${wx + 33} ${wy + 4} L${wx + 22} ${wy + 4}" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`;
   const pr = a.prop || {};
-  if (pr.type === "mug") prop =
-    `<path d="M192 168 C174 168 172 198 192 198" fill="none" ${st(10)}/><path d="M192 168 C174 168 172 198 192 198" fill="none" stroke="#fff" stroke-width="4"/>` +
-    `<rect x="190" y="156" width="48" height="54" rx="7" fill="#fff" ${st(3.5)}/><path d="M195 165 H233" ${st(2)} opacity=".25"/>` +
-    `<text x="215" y="185" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" fill="${K}">${pr.top || ""}</text><text x="215" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" textLength="38" lengthAdjust="spacingAndGlyphs" fill="${K}">${pr.text || ""}</text>` +
-    fist(172, 186);
-  if (pr.type === "clipboard") prop = `<rect x="176" y="146" width="74" height="110" rx="5" fill="#B07A4A" ${st(3.5)}/><rect x="184" y="158" width="58" height="98" fill="#fff" ${st(2.5)}/><rect x="198" y="138" width="30" height="14" rx="3" fill="#9AA0A6" ${st(2.5)}/><text x="213" y="176" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9" fill="${K}">${pr.text || ""}</text><path d="M192 188 H234 M192 198 H234 M192 208 H224" ${st(2)}/>` + mitten(170, 196, 228, 240);
+  if (pr.type === "mug") prop = `<g transform="translate(0 -28)">` +
+    `<path d="M130 246 C118 246 118 270 130 270" fill="none" ${st(9)}/><path d="M130 246 C118 246 118 270 130 270" fill="none" stroke="#fff" stroke-width="3.5"/>` +
+    `<rect x="128" y="236" width="42" height="46" rx="6" fill="#fff" ${st(3)}/>` +
+    `<text x="149" y="259" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="11" fill="${K}">${pr.top || ""}</text><text x="149" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="5.5" textLength="32" lengthAdjust="spacingAndGlyphs" fill="${K}">${pr.text || ""}</text></g>` +
+    sideFist(116, 230);
+  if (pr.type === "phone") prop = `<g transform="translate(0 -28)"><g transform="rotate(10 124 246)"><rect x="110" y="208" width="28" height="56" rx="6" fill="#2A2A30" ${st(2.8)}/><rect x="115" y="214" width="9" height="12" rx="3" fill="#44444C" ${st(1.5)}/></g></g>` + sideFist(120, 234);
+  if (pr.type === "pad") prop = `<g transform="translate(0 -12)"><g transform="rotate(8 126 244)"><rect x="112" y="186" width="30" height="16" fill="#fff" ${st(2.2)}/><path d="M117 192 H137 M117 197 H132" ${st(1.5)}/><rect x="106" y="198" width="42" height="68" rx="7" fill="#3A3A40" ${st(2.8)}/><rect x="113" y="206" width="28" height="8" rx="2" fill="#55555C"/></g></g>` + sideFist(122, 246);
+  if (pr.type === "wrench") prop = `<g transform="translate(0 -28)"><g transform="rotate(32 124 262)"><rect x="118" y="196" width="12" height="96" rx="5" fill="#B8BEC6" ${st(2.8)}/><path d="M112 200 C107 182 117 172 124 170 C131 172 141 182 136 200 L130 203 L130 186 L118 186 L118 203 Z" fill="#B8BEC6" ${st(2.8)} stroke-linejoin="round"/></g></g>` + sideFist(120, 234);
+  if (pr.type === "book") prop = `<g transform="translate(0 -28)"><g transform="rotate(-5 150 260)"><rect x="172" y="216" width="6" height="80" fill="#F4EBDD" ${st(2)}/><rect x="118" y="212" width="56" height="86" rx="3" fill="#C0263B" ${st(3)}/><path d="M126 212 V298" ${st(2.2)}/><path d="M136 232 H164 M136 241 H156" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g></g>` + layHand(130, 248);
+  if (pr.type === "clipboard") prop = `<g transform="translate(0 -28)"><g transform="rotate(-6 150 262)"><rect x="114" y="214" width="66" height="92" rx="4" fill="#B07A4A" ${st(3)}/><rect x="121" y="224" width="52" height="82" fill="#fff" ${st(2.2)}/><rect x="133" y="207" width="28" height="12" rx="3" fill="#9AA0A6" ${st(2.2)}/><text x="147" y="240" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="8" fill="${K}">${pr.text || ""}</text><path d="M128 250 H166 M128 258 H166" ${st(1.8)}/></g></g>` + layHand(128, 250);
   if (pr.type === "badge") prop = `<path d="M112 176 L126 214 M148 176 L134 214" ${st(2.5)}/><rect x="112" y="212" width="36" height="26" rx="4" fill="#fff" ${st(2.5)}/><text x="130" y="229" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="${K}">${pr.text || ""}</text>`;
-  if (pr.type === "phone") prop = `<rect x="188" y="144" width="40" height="80" rx="8" fill="#1B1B1F" ${st(3)}/><rect x="193" y="152" width="30" height="62" rx="3" fill="#7FB8FF"/><path d="M202 148 H214" stroke="#555" stroke-width="2" stroke-linecap="round"/>` + mitten(182, 186, 231, 230);
   if (pr.type === "headset") prop = `<path d="M66 104 C62 22 198 22 194 104" fill="none" ${st(5)}/><rect x="58" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><rect x="184" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><path d="M68 124 C72 150 92 160 108 156" fill="none" ${st(3)}/><circle cx="110" cy="156" r="5" fill="#2B2B2B" ${st(2)}/>`;
-  if (pr.type === "wrench") prop = `<g transform="rotate(16 186 190)"><rect x="179" y="116" width="14" height="140" rx="6" fill="#B8BEC6" ${st(3)}/><path d="M172 122 C166 100 178 88 186 86 C194 88 206 100 200 122 L193 126 L193 106 L179 106 L179 126 Z" fill="#B8BEC6" ${st(3)} stroke-linejoin="round"/></g>` + fist(180, 196);
-  if (pr.type === "pad") prop = `<rect x="194" y="134" width="34" height="14" fill="#fff" ${st(2.5)}/><rect x="186" y="144" width="48" height="90" rx="8" fill="#2B2B2B" ${st(3)}/><rect x="193" y="152" width="34" height="22" rx="2" fill="#9FE3B5"/><text x="210" y="167" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9" fill="${K}">${pr.text || ""}</text><circle cx="200" cy="184" r="3.5" fill="#fff"/><circle cx="210" cy="184" r="3.5" fill="#fff"/><circle cx="220" cy="184" r="3.5" fill="#fff"/>` + mitten(180, 192, 237, 236);
-  if (pr.type === "book") prop = `<rect x="242" y="150" width="7" height="94" fill="#F4EBDD" ${st(2)}/><rect x="178" y="144" width="66" height="104" rx="3" fill="#C0263B" ${st(3.5)}/><path d="M187 144 V248" ${st(2.5)}/><path d="M198 166 H234 M198 177 H224" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>` + mitten(172, 194, 230, 238);
   const glasses = a.glasses ? `<g fill="none" ${st(3.5)}><rect x="91" y="90" width="34" height="28" rx="9"/><rect x="135" y="90" width="34" height="28" rx="9"/><path d="M125 101 Q130 97 135 101"/><path d="M91 100 L74 97"/><path d="M169 100 L186 97"/></g>` : "";
   return `${back}${body}
     <rect x="112" y="150" width="36" height="30" fill="${sk2}" ${st(3)}/>
@@ -688,7 +702,7 @@ function faceImage() {
     const live = $("frank"), src = live.cloneNode(true);
     const L = live.querySelectorAll("*"), C = src.querySelectorAll("*");
     L.forEach((el, i) => { const st = getComputedStyle(el); if (C[i]) { C[i].style.opacity = st.opacity; C[i].style.transformBox = st.transformBox; C[i].style.transformOrigin = st.transformOrigin; C[i].style.transform = st.transform === "none" ? "" : st.transform; C[i].style.transition = "none"; C[i].style.animation = "none"; if (st.display === "none" || st.visibility === "hidden") C[i].style.display = "none"; } });
-    src.setAttribute("xmlns", "http://www.w3.org/2000/svg"); src.setAttribute("width", "520"); src.setAttribute("height", "500"); src.removeAttribute("class");
+    src.setAttribute("xmlns", "http://www.w3.org/2000/svg"); src.setAttribute("viewBox", "0 0 260 250"); src.setAttribute("width", "520"); src.setAttribute("height", "500"); src.removeAttribute("class");
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(src));
     const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url;
   });
