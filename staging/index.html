@@ -166,6 +166,12 @@ textarea::placeholder{color:#8A8FA3}
 .stamp.win{color:#10A36B}.stamp.lose{color:var(--hot)}
 @keyframes slam{0%{transform:rotate(-7deg) scale(3);opacity:0}100%{transform:rotate(-7deg) scale(1);opacity:1}}
 .sheet h2{font-family:var(--disp);font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.03em;margin-top:14px;text-wrap:balance}
+.think{margin-top:14px;background:#FFF6D6;border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;font-weight:600}
+.think small,.people small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6170;margin-bottom:4px}
+.streak{display:inline-block;margin:10px 8px 0 0;font-weight:800;font-size:15px;padding:4px 12px;border:2.5px solid var(--ink);border-radius:999px;background:#fff}
+.people{margin-top:12px;display:grid;gap:8px}
+.people .pp{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;font-size:14px;line-height:1.4}
+.people .pp b{font-size:15px}
 .quote{margin-top:14px;background:var(--soft);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.4;font-weight:600}
 .quote small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .found{margin-top:14px}
@@ -382,13 +388,13 @@ const CONFIG = {
 };
 const ASK = new URLSearchParams(location.search).get("round");   // staging only: ?round=3 plays round 3
 let DAY = null;                                                   // the server decides the day
-const S = { squares: "", grade: "", reveal: [], soreSpot: "", meter: 0, used: 0, found: [], labels: {}, total: 8, history: [], turns: [], token: null, best: null, done: false, busy: false, win: false };
+const S = { thinking: "", squares: "", grade: "", reveal: [], soreSpot: "", meter: 0, used: 0, found: [], labels: {}, total: 8, history: [], turns: [], token: null, best: null, done: false, busy: false, win: false };
 
 /* one game per person per day, saved in the browser so a refresh doesn't restart it */
 function weekday() { return new Date().toLocaleDateString("en-US", { weekday: "long" }); }
 function today() { return (DAY || new Date(Date.now() + 3600000).toISOString().slice(0, 10)) + (ASK !== null ? "-r" + ASK : ""); }
 function KEY() { return "tm2-day-" + today(); }
-function save() { try { localStorage.setItem(KEY(), JSON.stringify({ meter: S.meter, used: S.used, found: S.found, labels: S.labels, total: S.total, history: S.history, best: S.best, done: S.done, win: S.win, turns: S.turns, token: S.token, squares: S.squares, grade: S.grade, reveal: S.reveal, soreSpot: S.soreSpot })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY(), JSON.stringify({ meter: S.meter, used: S.used, found: S.found, labels: S.labels, total: S.total, history: S.history, best: S.best, done: S.done, win: S.win, turns: S.turns, token: S.token, squares: S.squares, grade: S.grade, reveal: S.reveal, soreSpot: S.soreSpot, thinking: S.thinking })); } catch (e) {} }
 function load() { try { return JSON.parse(localStorage.getItem(KEY()) || "null"); } catch (e) { return null; } }
 /* next round starts at midnight Lagos time, for everyone */
 function untilTomorrow() {
@@ -520,7 +526,7 @@ $("form").addEventListener("submit", async e => {
   setMeter(r.meter);
   if (r.gains.length && (!S.best || r.delta > S.best.delta)) S.best = { text, delta: r.delta };
   S.squares = r.squares || S.squares;
-  if (r.finished) { S.grade = r.grade || ""; S.reveal = r.reveal || []; S.soreSpot = r.soreSpot || ""; }
+  if (r.finished) { S.grade = r.grade || ""; S.reveal = r.reveal || []; S.soreSpot = r.soreSpot || ""; S.thinking = r.thinking || ""; if (roundNow() === 1) keepRecord(r.won); }
 
   // feedback chips
   let d = 150;
@@ -671,6 +677,7 @@ function end(win, restored) {
     <span class="stamp ${win ? "win" : "lose"}">${esc(win ? CH.stamps.win : CH.stamps.lose)}</span>
     <h2>${esc(fill(win ? CH.headline.win : CH.headline.lose, n, S.meter))}${S.grade ? `<span class="grade">${esc(S.grade)}</span>` : ""}</h2>
     <div class="sq" aria-label="Your messages">${S.squares}</div>
+    ${streakNow() > 1 ? `<span class="streak">🔥 ${streakNow()} days in a row</span>` : ""}
     ${practice ? '<span class="practice">Practice round. Your first go is your score.</span>' : ""}
     <div class="remind" id="remind" hidden></div>
     <p class="left ${triesLeft() ? "" : "none"}">${triesLeft() ? `You have ${triesLeft()} ${triesLeft() === 1 ? "retry" : "retries"} left today.` : `No retries left today. A new character comes in ${untilTomorrow()}.`}</p>
@@ -678,6 +685,7 @@ function end(win, restored) {
     <div class="found"><p>You found ${S.found.length} of ${S.total} weak spots.</p>
       <div class="chips">${S.found.map(id => `<span class="chip">${esc(S.labels[id] || "")}</span>`).join("")}${missed.length ? missed.map(s => `<span class="chip hid">${esc(s.label)}</span>`).join("") : Array.from({ length: hidden }, () => '<span class="chip hid">Hidden</span>').join("")}</div>
       ${missed.length ? `<p class="wstat">The dashed ones were clued in what you noticed.${S.soreSpot ? ` ${esc(CH.name)}'s sore spot: ${esc(S.soreSpot.toLowerCase())}.` : ""}</p>` : ""}</div>
+    ${S.thinking ? `<div class="think"><small>What ${esc(CH.name)} was really thinking</small>${esc(S.thinking)}</div>` : ""}
     ${reviewHTML()}
     <p class="rh">How people beat ${esc(CH.name)} today</p>
     ${wallOpen ? '<p class="wstat" id="wstat">Loading...</p><ol class="wall" id="wall"></ol>' : `<p class="locked">Winning lines unlock after your last retry, so your next go is all yours.</p>`}
@@ -688,6 +696,7 @@ function end(win, restored) {
       <a class="btn alt" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener" id="postx">Post on X</a>
       ${triesLeft() > 0 ? `<button class="btn alt wide" id="retry" type="button">Retry (${triesLeft()} ${triesLeft() === 1 ? "retry" : "retries"} left)</button>` : ""}
     </div>
+    ${record().length ? `<button class="btn alt wide" id="peopleBtn" type="button" style="margin-top:10px;width:100%">People you've met (${record().length})</button><div class="people" id="people" hidden></div>` : ""}
     <p class="next">New character in <b id="cd">${untilTomorrow()}</b></p>`;
   $("veil").hidden = false;
   wireShare(win, shareText);
@@ -695,10 +704,35 @@ function end(win, restored) {
   $("closeSheet").onclick = () => { $("veil").hidden = true; };
   doneBar(win);
   renderRemind();
+  if ($("peopleBtn")) $("peopleBtn").onclick = () => { const box = $("people"); box.hidden = !box.hidden; if (!box.hidden) { box.innerHTML = peopleHTML(); track("people-open"); } };
   if (wallOpen) loadWall(win ? line : null);
   $("postx").onclick = () => track("post-x");
   if (win && !restored) confetti();
 }
+/* ---------- streak and the people you've met (on this device; sign-up will sync it) ---------- */
+function prevDay(d) { const [y, m, dd] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd) - 86400000).toISOString().slice(0, 10); }
+function readLS(k, f) { try { return JSON.parse(localStorage.getItem(k) || "null") || f; } catch (e) { return f; } }
+function record() { return readLS("tm2-record", []); }
+function streakNow() {
+  const st = readLS("tm2-streak", null), today = DAY || "";
+  if (!st || !today) return 0;
+  return st.last === today || st.last === prevDay(today) ? st.count : 0;
+}
+function keepRecord(won) {
+  if (!DAY || ASK !== null) return;                       // only real days count, not ?round= tests
+  try {
+    const st = readLS("tm2-streak", { last: "", count: 0, best: 0 });
+    if (st.last !== DAY) { st.count = st.last === prevDay(DAY) ? st.count + 1 : 1; st.last = DAY; st.best = Math.max(st.best || 0, st.count); }
+    localStorage.setItem("tm2-streak", JSON.stringify(st));
+    const rec = record().filter(x => x.day !== DAY);
+    rec.unshift({ day: DAY, name: CH.name, title: CH.title, won: !!won, squares: S.squares, grade: S.grade, thinking: S.thinking });
+    localStorage.setItem("tm2-record", JSON.stringify(rec.slice(0, 400)));
+  } catch (e) {}
+}
+function peopleHTML() {
+  return record().map(x => `<div class="pp"><b>${esc(x.name)}: ${esc(x.title)}</b> <span>${x.squares || ""} ${esc(x.grade || (x.won ? "Won" : "Lost"))}</span><br><small>${esc(x.day)}</small>${x.thinking ? esc(x.thinking) : ""}</div>`).join("");
+}
+
 /* ---------- daily reminders ---------- */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
