@@ -256,11 +256,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z
 .goal .sub{display:block;font-family:var(--body);font-weight:500;font-size:14px;color:var(--muted);letter-spacing:0;margin-top:4px}
 .goal .hint{display:none}
 .stage{border:0;border-radius:22px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 34px -14px rgba(60,40,20,.35)}
-.notice{right:4px;left:auto;top:150px;width:86px;padding:8px 6px 9px;transform:rotate(4deg);z-index:1}
-#frank{width:300px;margin-left:-158px}
-.stage{height:400px}
-@media (min-width:700px){.stage{height:440px}}
-.counter{height:38px}.k-sink{height:40px}
+.notice{right:4px;left:auto;top:112px;width:86px;padding:8px 6px 9px;transform:rotate(4deg);z-index:1}
+#frank{width:212px;margin-left:-120px}
+.counter{height:34px}.k-sink{height:36px}
 .notice .new{font-size:15px;letter-spacing:-.02em}
 :focus-visible{outline:2px solid var(--ink2);outline-offset:3px}
 .compose:focus-within{border-color:var(--ink2)}
@@ -330,7 +328,7 @@ textarea:focus-visible{outline:0}
     <div class="bubble" id="bubble" aria-live="polite"><span class="who" id="who"></span><span id="say"></span></div>
     <div id="scene"></div>
     <div class="notice" aria-hidden="true"><div class="h" id="sgT"></div><div class="old" id="sgO"></div><div class="new" id="sgN"></div><div class="d" id="sgS"></div></div>
-    <svg id="frank" class="breathe" viewBox="-50 0 360 330" aria-hidden="true"></svg>
+    <svg id="frank" class="breathe" viewBox="0 0 260 290" aria-hidden="true"></svg>
     <div id="front"></div>
     <div class="floor"></div>
   </section>
@@ -372,12 +370,12 @@ function rig(a) {
   if (a.hair === "long") back = `<path d="M62 112 C56 48 96 26 130 28 C164 26 204 48 198 112 L206 200 C178 212 82 212 54 200 Z" fill="${hc}" ${st(3.5)}/>`;
   if (a.hair === "curly") back = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const t = Math.PI * (1.05 + i * 0.1125); return `<circle cx="${130 + Math.cos(t) * 64}" cy="${100 + Math.sin(t) * 66}" r="22" fill="${hc}" ${st(3)}/>`; }).join("");
   // body
-  const torso = `<path d="M-40 342 C-40 262 -34 226 -8 208 C26 186 80 172 130 172 C180 172 234 186 268 208 C294 226 300 262 300 342 Z" fill="${oc}" ${st(3.5)}/><path d="M4 228 C-8 262 -12 300 -10 342 M256 228 C268 262 272 300 270 342" fill="none" ${st(3)} stroke-linecap="round"/>`;
+  const torso = `<path d="M28 292 C30 196 74 172 130 172 C186 172 230 196 232 292 Z" fill="${oc}" ${st(3.5)}/>`;
   if (a.outfit === "suit") body = torso + `<path d="M108 174 L130 212 L152 174 Z" fill="#fff" ${st(3)}/><path d="M102 177 L126 214 M158 177 L134 214" fill="none" ${st(3)}/>`;
   else if (a.outfit === "hoodie") body = `<path d="M84 186 C84 150 176 150 176 186 Z" fill="${shade(oc, -0.12)}" ${st(3)}/>` + torso + `<path d="M104 176 C112 198 148 198 156 176" fill="none" ${st(3)}/><path d="M118 194 L116 222 M142 194 L144 222" ${st(2.5)}/><circle cx="116" cy="224" r="3" fill="${K}"/><circle cx="144" cy="224" r="3" fill="${K}"/>`;
   else if (a.outfit === "tshirt") body = torso + `<path d="M106 176 C112 194 148 194 154 176" fill="${sk2}" ${st(3)}/>` + (a.chest ? `<text x="130" y="232" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" letter-spacing="1.5" fill="#fff">${a.chest}</text>` : "");
   else if (a.outfit === "uniform") body = torso + `<path d="M108 174 L130 208 L152 174 Z" fill="#fff" ${st(3)}/><path d="M112 184 L130 204 L148 184 L140 214 L120 214 Z" fill="${a.accent || "#E4572E"}" ${st(2.5)}/>`;
-  else body = torso + `<path d="M104 174 L130 222 L156 174 Z" fill="#fff" ${st(3)}/><path d="M130 222 L130 342" ${st(3)}/><circle cx="120" cy="232" r="3.5" fill="${K}"/><circle cx="120" cy="246" r="3.5" fill="${K}"/>`;
+  else body = torso + `<path d="M104 174 L130 222 L156 174 Z" fill="#fff" ${st(3)}/><path d="M130 222 L130 292" ${st(3)}/><circle cx="120" cy="232" r="3.5" fill="${K}"/><circle cx="120" cy="246" r="3.5" fill="${K}"/>`;
   // hair on top
   if (a.hair === "bald") hairFront = `<path d="M72 96 C70 72 80 60 92 56 C86 70 86 84 88 98 Z" fill="${hc}" ${st(3)}/><path d="M188 96 C190 72 180 60 168 56 C174 70 174 84 172 98 Z" fill="${hc}" ${st(3)}/><ellipse cx="112" cy="54" rx="14" ry="7" fill="#fff" opacity=".45" transform="rotate(-18 112 54)"/>`;
   const cap = `<path d="M70 104 C62 50 100 32 130 34 C160 32 198 50 190 104 C184 82 170 64 150 62 C136 70 112 70 98 63 C84 70 74 86 70 104 Z" fill="${hc}" ${st(3)}/>`;
@@ -433,36 +431,31 @@ function rig(a) {
     `<path d="M${cx - 20} ${cy - 8} C${cx - 20} ${cy - 20} ${cx - 8} ${cy - 24} ${cx + 4} ${cy - 22} C${cx + 16} ${cy - 22} ${cx + 22} ${cy - 14} ${cx + 22} ${cy - 4} C${cx + 24} ${cy + 6} ${cx + 22} ${cy + 16} ${cx + 16} ${cy + 20} C${cx + 6} ${cy + 26} ${cx - 10} ${cy + 24} ${cx - 18} ${cy + 14} C${cx - 24} ${cy + 6} ${cx - 22} ${cy - 2} ${cx - 20} ${cy - 8} Z" fill="${skin}" ${st(3)}/>` +
     `<path d="M${cx - 8} ${cy - 18} C${cx - 4} ${cy - 28} ${cx + 18} ${cy - 28} ${cx + 22} ${cy - 18} C${cx + 24} ${cy - 12} ${cx + 18} ${cy - 9} ${cx + 12} ${cy - 10} C${cx + 4} ${cy - 11} ${cx - 4} ${cy - 11} ${cx - 8} ${cy - 18} Z" fill="${skin}" ${st(2.8)}/>` +
     `<path d="M${cx + 22} ${cy + 3} L${cx + 13} ${cy + 3} M${cx + 19} ${cy + 13} L${cx + 11} ${cy + 13}" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
-  // Body and held props built from the Vecteezy "man holding cup" bust (found in Chrome): broad shoulders about
-  // 2.5 heads wide, arms hanging at the sides, and the holding forearm rising from the bottom edge to a hand at
-  // upper-chest height, the object close against the body. Hands are about half a head wide.
-  const V = `vector-effect="non-scaling-stroke"`;
-  const forearm = (wx, wy) => {
-    const bx = wx - 78, by = 346, dx = wx - bx, dy = wy - by, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
-    const p = (x, y, k, t = 0) => `${(x + nx * k + dx / L * t).toFixed(1)} ${(y + ny * k + dy / L * t).toFixed(1)}`;
-    return `<path d="M${p(bx, by, -30)} C${p(bx, by, -30, L * .5)} ${p(wx, wy, -18, -14)} ${p(wx, wy, -17)} L${p(wx, wy, 17)} C${p(wx, wy, 19, -14)} ${p(bx, by, 32, L * .5)} ${p(bx, by, 32)} Z" fill="${sleeve}" ${st(3)} stroke-linejoin="round"/>` +
-      `<path d="M${p(wx, wy, -17, -9)} L${p(wx, wy, 17, -9)}" ${st(2.5)} stroke-linecap="round"/>`;
+  // Held props in the big-head style (chibi guides: soft sausage arms, mitten hands = rounded palm + thumb;
+  // references: chibi holding a mug in both hands, student hugging a book, penguin holding a phone).
+  // The object is scaled to the small body and held in both hands right under the chin, close to the chest.
+  const arms = (lx, ly, rx, ry) => {
+    const L = `M56 210 C42 232 58 ${ly + 14} ${lx} ${ly}`, R = `M204 210 C218 232 202 ${ry + 14} ${rx} ${ry}`;
+    return [L, R].map(d => `<path d="${d}" fill="none" stroke="${K}" stroke-width="23" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${sleeve}" stroke-width="17" stroke-linecap="round"/>`).join("");
   };
-  // side-on fist, thumb on top, knuckles toward the object on the right
-  const fistAt = (hx, hy) => forearm(hx - 16, hy + 8) + `<g transform="translate(${hx} ${hy}) scale(1.55)">` +
-    `<path d="M-17 -3 C-16 -12 -6 -14 4 -12 L7 13 C-1 17 -12 15 -17 8 Z" fill="${skin}" ${st(3)} ${V}/>` +
-    [[-10, -3, 13], [-3, 4, 14], [4, 11, 12]].map(([t, b, r]) => `<path d="M1 ${t} H${r - 3} C${r + 3} ${t} ${r + 3} ${b} ${r - 3} ${b} H1 Z" fill="${skin}" ${st(2.4)} ${V}/>`).join("") +
-    `<path d="M-9 -10 C-5 -18 9 -19 14 -14 C16 -11 14 -8 10 -9 L-3 -8 Z" fill="${skin}" ${st(2.6)} ${V}/></g>`;
-  // flat hand over the front of something held against the chest, fingers to the right
-  const layAt = (wx, wy) => forearm(wx, wy) + `<g transform="translate(${wx} ${wy}) scale(1.5)">` +
-    `<path d="M-4 -11 C10 -14 26 -13 32 -9 C39 -5 39 6 32 9 C22 13 6 13 -4 10 Z" fill="${skin}" ${st(3)} ${V}/>` +
-    `<path d="M34 -3 L22 -3 M33 4 L22 4" stroke="${K}" stroke-width="2" ${V} stroke-linecap="round"/></g>`;
+  // mitten: rounded palm with the thumb on top, pointing toward the middle (dir = 1 for the left hand, -1 for the right)
+  const mitt = (cx, cy, dir) => `<ellipse cx="${cx}" cy="${cy}" rx="11.5" ry="10.5" fill="${skin}" ${st(3)}/>` +
+    `<ellipse cx="${cx + dir * 7}" cy="${cy - 8}" rx="6" ry="4.5" fill="${skin}" ${st(2.6)} transform="rotate(${dir * -25} ${cx + dir * 7} ${cy - 8})"/>`;
+  const both = (lx, ly, rx, ry) => arms(lx, ly, rx, ry) + mitt(lx, ly, 1) + mitt(rx, ry, -1);
   const pr = a.prop || {};
-  if (pr.type === "mug") prop =
-    `<path d="M140 244 C116 244 116 280 140 280" fill="none" ${st(11)}/><path d="M140 244 C116 244 116 280 140 280" fill="none" stroke="#fff" stroke-width="5"/>` +
-    `<rect x="138" y="230" width="60" height="64" rx="8" fill="#fff" ${st(3.5)}/><path d="M144 240 H192" ${st(2)} opacity=".2"/>` +
-    `<text x="170" y="264" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="15" fill="${K}">${pr.top || ""}</text><text x="170" y="279" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="7.5" textLength="46" lengthAdjust="spacingAndGlyphs" fill="${K}">${pr.text || ""}</text>` +
-    fistAt(122, 262);
-  if (pr.type === "phone") prop = `<g transform="rotate(10 192 236)"><rect x="170" y="190" width="42" height="84" rx="8" fill="#2A2A30" ${st(3)}/><rect x="176" y="197" width="13" height="17" rx="4" fill="#45454D" ${st(1.8)}/></g>` + fistAt(186, 266);
-  if (pr.type === "pad") prop = `<g transform="rotate(10 194 236)"><rect x="178" y="170" width="38" height="20" fill="#fff" ${st(2.2)}/><path d="M183 177 H211 M183 183 H204" ${st(1.6)}/><rect x="168" y="184" width="54" height="96" rx="9" fill="#3A3A40" ${st(3)}/><rect x="176" y="194" width="38" height="10" rx="3" fill="#55555C"/></g>` + fistAt(188, 268);
-  if (pr.type === "wrench") prop = `<g transform="rotate(18 192 266)"><rect x="184" y="172" width="16" height="130" rx="7" fill="#B8BEC6" ${st(3)}/><path d="M176 178 C170 156 183 144 192 142 C201 144 214 156 208 178 L200 182 L200 162 L184 162 L184 182 Z" fill="#B8BEC6" ${st(3)} stroke-linejoin="round"/></g>` + fistAt(190, 268);
-  if (pr.type === "book") prop = `<g transform="translate(0 -16) rotate(-6 160 262)"><rect x="196" y="210" width="8" height="104" fill="#F4EBDD" ${st(2.2)}/><rect x="120" y="204" width="78" height="114" rx="4" fill="#C0263B" ${st(3.5)}/><path d="M131 204 V318" ${st(2.5)}/><path d="M144 228 H184 M144 240 H174" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>` + layAt(128, 256);
-  if (pr.type === "clipboard") prop = `<g transform="translate(0 -14) rotate(-6 160 264)"><rect x="116" y="206" width="90" height="124" rx="5" fill="#B07A4A" ${st(3.5)}/><rect x="125" y="218" width="72" height="112" fill="#fff" ${st(2.5)}/><rect x="142" y="198" width="38" height="16" rx="4" fill="#9AA0A6" ${st(2.5)}/><text x="161" y="238" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="10" fill="${K}">${pr.text || ""}</text><path d="M134 252 H188 M134 262 H188" ${st(2)}/></g>` + layAt(126, 262);
+  if (pr.type === "mug") prop = arms(108, 234, 152, 234) +
+    `<path d="M150 204 C164 204 164 226 150 226" fill="none" ${st(8)}/><path d="M150 204 C164 204 164 226 150 226" fill="none" stroke="#fff" stroke-width="3"/>` +
+    `<rect x="110" y="194" width="42" height="46" rx="6" fill="#fff" ${st(3)}/>` +
+    `<text x="131" y="211" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="11" fill="${K}">${pr.top || ""}</text><text x="131" y="221" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="5.5" textLength="32" lengthAdjust="spacingAndGlyphs" fill="${K}">${pr.text || ""}</text>` +
+    mitt(108, 234, 1) + mitt(154, 234, -1);
+  if (pr.type === "phone") prop = arms(114, 230, 146, 230) + `<rect x="114" y="194" width="32" height="48" rx="6" fill="#2A2A30" ${st(3)}/><rect x="119" y="199" width="9" height="11" rx="3" fill="#4A4A52"/>` + mitt(114, 230, 1) + mitt(146, 230, -1);
+  if (pr.type === "pad") prop = arms(110, 232, 150, 232) + `<rect x="116" y="184" width="28" height="14" fill="#fff" ${st(2.2)}/><path d="M120 190 H140" ${st(1.5)}/><rect x="110" y="194" width="40" height="52" rx="7" fill="#3A3A40" ${st(3)}/><rect x="116" y="200" width="28" height="8" rx="2" fill="#55555C"/>` + mitt(110, 232, 1) + mitt(150, 232, -1);
+  if (pr.type === "book") prop = `<g transform="rotate(-4 130 222)"><rect x="152" y="194" width="5" height="54" fill="#F4EBDD" ${st(2)}/><rect x="104" y="190" width="50" height="60" rx="3" fill="#C0263B" ${st(3)}/><path d="M112 190 V250" ${st(2.2)}/><path d="M120 204 H146 M120 212 H140" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>` +
+    arms(150, 232, 110, 232) + mitt(150, 232, -1) + mitt(110, 232, 1);
+  if (pr.type === "clipboard") prop = `<g transform="rotate(-4 130 222)"><rect x="102" y="192" width="56" height="64" rx="4" fill="#B07A4A" ${st(3)}/><rect x="108" y="200" width="44" height="56" fill="#fff" ${st(2.2)}/><rect x="120" y="186" width="20" height="10" rx="3" fill="#9AA0A6" ${st(2.2)}/><text x="130" y="214" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="${K}">${pr.text || ""}</text><path d="M114 222 H146" ${st(1.6)}/></g>` +
+    arms(152, 236, 108, 236) + mitt(152, 236, -1) + mitt(108, 236, 1);
+  if (pr.type === "wrench") prop = `<g transform="rotate(38 130 222)"><rect x="124" y="160" width="12" height="96" rx="5" fill="#B8BEC6" ${st(3)}/><path d="M118 164 C113 148 123 138 130 136 C137 138 147 148 142 164 L136 167 L136 152 L124 152 L124 167 Z" fill="#B8BEC6" ${st(3)} stroke-linejoin="round"/></g>` +
+    both(116, 236, 142, 214);
   if (pr.type === "badge") prop = `<path d="M112 176 L126 214 M148 176 L134 214" ${st(2.5)}/><rect x="112" y="212" width="36" height="26" rx="4" fill="#fff" ${st(2.5)}/><text x="130" y="229" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="${K}">${pr.text || ""}</text>`;
   if (pr.type === "headset") prop = `<path d="M66 104 C62 22 198 22 194 104" fill="none" ${st(5)}/><rect x="58" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><rect x="184" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><path d="M68 124 C72 150 92 160 108 156" fill="none" ${st(3)}/><circle cx="110" cy="156" r="5" fill="#2B2B2B" ${st(2)}/>`;
   const glasses = a.glasses ? `<g fill="none" ${st(3.5)}><rect x="91" y="90" width="34" height="28" rx="9"/><rect x="135" y="90" width="34" height="28" rx="9"/><path d="M125 101 Q130 97 135 101"/><path d="M91 100 L74 97"/><path d="M169 100 L186 97"/></g>` : "";
