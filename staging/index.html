@@ -105,6 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @keyframes shake{20%{transform:translateX(-8px) rotate(-2deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
 .part{transition:transform .28s cubic-bezier(.3,1.5,.5,1),d .25s ease;transform-box:fill-box;transform-origin:center}
 #blush{transition:opacity .3s}
+#eyeL,#eyeR,#laughL,#laughR{transition:opacity .12s ease}
 #steam circle{opacity:0}
 .annoyed #steam circle{animation:steam 1.2s ease-out infinite}
 .annoyed #steam circle:nth-child(2){animation-delay:.3s}
@@ -319,13 +320,12 @@ function rig(a) {
   if (pr.type === "clipboard") prop = `<rect x="156" y="176" width="50" height="62" rx="4" fill="#B07A4A" ${st(3)}/><rect x="162" y="186" width="38" height="46" fill="#fff" ${st(2)}/><rect x="172" y="172" width="18" height="9" rx="2" fill="#9AA0A6" ${st(2)}/><text x="181" y="197" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="6.5" fill="${K}">${pr.text || ""}</text><path d="M167 206 H195 M167 214 H195 M167 222 H186" ${st(2)}/>` + hand(160, 226);
   if (pr.type === "badge") prop = `<path d="M112 176 L126 214 M148 176 L134 214" ${st(2.5)}/><rect x="112" y="212" width="36" height="26" rx="4" fill="#fff" ${st(2.5)}/><text x="130" y="229" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="${K}">${pr.text || ""}</text>`;
   if (pr.type === "phone") prop = `<rect x="162" y="184" width="26" height="44" rx="5" fill="#1B1B1F" ${st(3)}/><rect x="166" y="190" width="18" height="30" rx="2" fill="#7FB8FF"/>` + hand(166, 224);
-  if (pr.type === "headset") prop = `<path d="M70 104 C70 50 190 50 190 104" fill="none" ${st(5)}/><rect x="58" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><rect x="184" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><path d="M68 124 C72 150 92 160 108 156" fill="none" ${st(3)}/><circle cx="110" cy="156" r="5" fill="#2B2B2B" ${st(2)}/>`;
+  if (pr.type === "headset") prop = `<path d="M66 104 C62 22 198 22 194 104" fill="none" ${st(5)}/><rect x="58" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><rect x="184" y="96" width="18" height="30" rx="7" fill="#2B2B2B" ${st(2.5)}/><path d="M68 124 C72 150 92 160 108 156" fill="none" ${st(3)}/><circle cx="110" cy="156" r="5" fill="#2B2B2B" ${st(2)}/>`;
   if (pr.type === "wrench") prop = `<g transform="translate(4 18) rotate(-30 184 206)"><rect x="178" y="170" width="13" height="66" rx="5" fill="#B8BEC6" ${st(3)}/><path d="M172 166 C172 150 197 150 197 166 L190 172 L179 172 Z" fill="#B8BEC6" ${st(3)}/></g>` + hand(176, 226);
   if (pr.type === "pad") prop = `<rect x="156" y="180" width="44" height="56" rx="6" fill="#2B2B2B" ${st(3)}/><rect x="162" y="186" width="32" height="18" rx="2" fill="#9FE3B5"/><text x="178" y="199" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="8" fill="${K}">${pr.text || ""}</text><circle cx="168" cy="214" r="3" fill="#fff"/><circle cx="178" cy="214" r="3" fill="#fff"/><circle cx="188" cy="214" r="3" fill="#fff"/><rect x="164" y="174" width="28" height="8" fill="#fff" ${st(2)}/>` + hand(160, 230);
   if (pr.type === "book") prop = `<rect x="154" y="184" width="54" height="40" rx="3" fill="#C0263B" ${st(3)}/><path d="M181 184 V224" ${st(2.5)}/><path d="M160 196 H176 M186 196 H202" stroke="#fff" stroke-width="2"/>` + hand(158, 220);
   const glasses = a.glasses ? `<g fill="none" ${st(3.5)}><rect x="91" y="90" width="34" height="28" rx="9"/><rect x="135" y="90" width="34" height="28" rx="9"/><path d="M125 101 Q130 97 135 101"/><path d="M91 100 L74 97"/><path d="M169 100 L186 97"/></g>` : "";
-  return `<g id="steam" fill="#fff" stroke="${K}" stroke-width="2"><circle cx="78" cy="48" r="9"/><circle cx="182" cy="44" r="8"/><circle cx="130" cy="30" r="7"/></g>
-    ${back}${body}
+  return `${back}${body}
     <rect x="112" y="150" width="36" height="30" fill="${sk2}" ${st(3)}/>
     <ellipse cx="69" cy="112" rx="11" ry="15" fill="${sk2}" ${st(3)}/><ellipse cx="191" cy="112" rx="11" ry="15" fill="${sk2}" ${st(3)}/>
     <ellipse cx="130" cy="104" rx="60" ry="66" fill="${skin}" ${st(3.5)}/>
@@ -334,8 +334,8 @@ function rig(a) {
     <g id="eyes">
       <circle id="eyeL" class="part" cx="108" cy="104" r="6" fill="${K}"/><circle id="eyeR" class="part" cx="152" cy="104" r="6" fill="${K}"/>
       <path id="lidL" class="part" d="M96 92 H120 V92 H96 Z" fill="${skin}"/><path id="lidR" class="part" d="M140 92 H164 V92 H140 Z" fill="${skin}"/>
-      <path id="laughL" d="M99 106 Q108 96 117 106" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" opacity="0"/>
-      <path id="laughR" d="M143 106 Q152 96 161 106" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" opacity="0"/>
+      <path id="laughL" d="M101.5 106 Q108 98.5 114.5 106" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" opacity="0"/>
+      <path id="laughR" d="M145.5 106 Q152 98.5 158.5 106" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" opacity="0"/>
     </g>
     ${glasses}
     <rect id="browL" class="part" x="92" y="76" width="32" height="8" rx="4" fill="${a.brow || hc}" ${st(2.5)}/>
@@ -450,11 +450,11 @@ function face(kind) {
     $("mouth").setAttribute("fill", fillMouth ? "#7A1F2B" : "none");
     $("blush").style.opacity = blush;
     ["eyeL", "eyeR"].forEach(e => $(e).style.opacity = laugh ? 0 : 1);
-    ["laughL", "laughR"].forEach(e => $(e).setAttribute("opacity", laugh ? 1 : 0));
+    ["laughL", "laughR"].forEach(e => { $(e).setAttribute("opacity", 1); $(e).style.opacity = laugh ? 1 : 0; });
   };
   switch (kind) {
     case "stern":    set(12, -12, 2, 2, 7, "flat", 0, 0, 0); break;
-    case "annoyed":  set(22, -22, 5, 5, 8, "frown", 0, 1, 0); break;
+    case "annoyed":  set(22, -22, 5, 5, 8, "frown", 0, 0, 0); break;
     case "listening":set(4, -4, 0, 0, 4, "small", 0, 0, 0); break;
     case "tempted":  set(6, -14, 0, -7, 3, "smirk", 0, 0, 0); break;
     case "thinking": set(0, -10, -2, -6, 0, "small", 0, 0, 0); break;
@@ -750,10 +750,10 @@ async function renderRemind(note) {
   const st = await pushState();
   const wa = CONFIG.whatsapp ? `<a class="btn alt wa" href="${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener" id="waBtn">Join the WhatsApp Channel</a>` : "";
   const main = {
-    on: `<p class="rm-on">🔔 Post notif is on. The next character drops at 9am.</p>${/\/staging\//.test(location.pathname) ? `<button class="btn alt" id="rmTest" type="button">Send me a test notification now</button>` : ""}<button class="linkish" id="rmOff" type="button">Turn off post notif</button>`,
-    ready: `<p class="rm-tip">Turn on post notif to know when they drop.</p><button class="btn wide" id="rmOn" type="button">🔔 Turn it on</button>`,
-    "ios-install": `<p class="rm-tip">On iPhone, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open the game from your home screen to turn on post notif.</p>`,
-    blocked: `<p class="rm-tip">Notifications are blocked for this site. Allow them in your browser settings to turn on post notif.</p>`,
+    on: `<p class="rm-on">🔔 Post notifications are on. The next character drops at 9am.</p>${/\/staging\//.test(location.pathname) ? `<button class="btn alt" id="rmTest" type="button">Send me a test notification now</button>` : ""}<button class="linkish" id="rmOff" type="button">Turn off post notifications</button>`,
+    ready: `<p class="rm-tip">Turn on post notifications to know when they drop.</p><button class="btn wide" id="rmOn" type="button">🔔 Turn it on</button>`,
+    "ios-install": `<p class="rm-tip">On iPhone, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open the game from your home screen to turn on post notifications.</p>`,
+    blocked: `<p class="rm-tip">Notifications are blocked for this site. Allow them in your browser settings to turn on post notifications.</p>`,
   }[st] || "";
   if (!main && !wa) { box.hidden = true; return; }
   box.innerHTML = `<p class="rh">Think you can beat the next character?</p>${note ? `<p class="rm-tip">${esc(note)}</p>` : ""}${main}${wa}`;
@@ -781,7 +781,7 @@ async function remindOn() {
     if (!r.ok) throw new Error("subscribe");
     track("remind-on");
     renderRemind();
-  } catch (e) { renderRemind("Couldn't turn on post notif. Please try again."); }
+  } catch (e) { renderRemind("Couldn't turn on post notifications. Please try again."); }
 }
 async function remindOff() {
   try {
