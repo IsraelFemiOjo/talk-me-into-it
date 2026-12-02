@@ -356,6 +356,9 @@ textarea:focus-visible{outline:0}
 <script>
 const $ = id => document.getElementById(id);
 let CH = null;
+const SPRITES = {"bethany":[289,307],"diane":[307,371],"frank":[323,368],"gary":[281,288],"gloria":[300,347],"jules":[291,333],"kevin":[282,350],"lin":[304,323],"marcus":[301,345],"mum":[307,340],"nadia":[298,304],"priya":[280,339],"ray":[374,297],"sam":[295,354],"theo":[289,334]};
+const SPRITE_CELL = { stern: 0, listening: 1, thinking: 2, tempted: 3, annoyed: 4, laugh: 5, defeated: 6, shut: 7 };
+function spriteCell(i) { const sp = CH && CH.sprite, im = $("spr"); if (!sp || !im) return; im.setAttribute("x", -i * sp.cw); }
 
 /* ---------------- drawing today's character ---------------- */
 function shade(hex, amt) {
@@ -513,7 +516,19 @@ function setupCharacter(c) {
   $("who").textContent = `${c.name} · ${c.role}`;
   const parts = sceneHTML(sc); $("scene").innerHTML = parts.back; $("front").innerHTML = parts.front;
   $("sgT").textContent = c.sign.title; $("sgO").textContent = c.sign.old; $("sgN").textContent = c.sign.now; $("sgS").textContent = c.sign.sub;
-  $("frank").innerHTML = rig(c.art);
+  const key = c.name.toLowerCase().replace(/^professor\s+/, "");
+  if (SPRITES[key]) {
+    // drawn in Google Flow: one strip of 8 moods (stern, listening, thinking, tempted, annoyed, laugh, defeated, eyes shut)
+    const [cw, ch] = SPRITES[key], f = $("frank"), w = Math.round(236 * cw / ch);
+    CH.sprite = { key, cw, ch, cell: 0 };
+    f.setAttribute("viewBox", `0 0 ${cw} ${ch}`); f.style.width = w + "px"; f.style.marginLeft = (-w / 2 - 14) + "px";
+    f.innerHTML = `<image id="spr" href="chars/${key}.webp" width="${cw * 8}" height="${ch}" x="0" y="0"/>` +
+      `<g style="display:none">${["browL","browR","lidL","lidR","mouth","blush","eyeL","eyeR","laughL","laughR"].map(i => `<path id="${i}"/>`).join("")}</g>`;
+    const pre = new Image(); pre.src = `chars/${key}.webp`;
+  } else {
+    $("frank").setAttribute("viewBox", "0 0 260 290"); $("frank").style.width = ""; $("frank").style.marginLeft = "";
+    $("frank").innerHTML = rig(c.art);
+  }
   $("endL").textContent = c.ends[0]; $("endR").textContent = c.ends[1];
   $("msg").placeholder = `Make your case to ${c.name}...`; $("msgLabel").textContent = `Your message to ${c.name}`;
   $("stage").setAttribute("aria-label", `${c.name}, ${c.role}`);
@@ -583,6 +598,7 @@ const MOUTH = {
 };
 function face(kind) {
   const f = $("frank");
+  if (CH && CH.sprite) { f.classList.toggle("annoyed", kind === "annoyed"); f.classList.toggle("defeated", kind === "defeated"); CH.sprite.cell = SPRITE_CELL[kind] ?? 0; spriteCell(CH.sprite.cell); return; }
   f.classList.toggle("annoyed", kind === "annoyed");
   f.classList.toggle("defeated", kind === "defeated");
   const set = (bl, br, byl, byr, lid, mouth, fillMouth, blush, laugh) => {
@@ -613,6 +629,7 @@ function react(cls) { const f = $("frank"); f.classList.remove("breathe", "bounc
 // blink now and then
 setInterval(() => {
   if (document.hidden) return;
+  if (CH && CH.sprite) { if (CH.sprite.cell === SPRITE_CELL.laugh) return; spriteCell(SPRITE_CELL.shut); setTimeout(() => spriteCell(CH.sprite.cell), 130); return; }
   ["lidL", "lidR"].forEach(id => { const el = $(id); if (!el) return; const d = el.getAttribute("d"); el.dataset.d = d; el.setAttribute("d", d.replace(/V\d+(\.\d+)?/, "V116")); setTimeout(() => el.setAttribute("d", el.dataset.d), 130); });
 }, 3800);
 
@@ -709,6 +726,12 @@ function wrapLines(ctx, text, maxW) {
 }
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function faceImage() {
+  if (CH && CH.sprite) return new Promise(res => {
+    const sp = CH.sprite, im = new Image();
+    im.onload = () => { const c = document.createElement("canvas"); c.width = 520; c.height = 500; const k = Math.min(520 / sp.cw, 500 / sp.ch), w = sp.cw * k, h = sp.ch * k;
+      c.getContext("2d").drawImage(im, sp.cell * sp.cw, 0, sp.cw, sp.ch, (520 - w) / 2, 500 - h, w, h); res(c); };
+    im.onerror = () => res(null); im.src = `chars/${sp.key}.webp`;
+  });
   return new Promise(res => {
     const live = $("frank"), src = live.cloneNode(true);
     const L = live.querySelectorAll("*"), C = src.querySelectorAll("*");
