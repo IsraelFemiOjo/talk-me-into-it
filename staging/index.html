@@ -313,6 +313,29 @@ textarea:focus-visible{outline:0}
 .more summary::-webkit-details-marker{display:none}
 .more summary::after{content:"+";font-size:20px;font-weight:500;color:var(--muted)}
 .more[open] summary::after{content:"–"}
+
+/* ---------- the room: a Flow-drawn scene you can drag to look around, with things to tap ---------- */
+.stage.room{background:#222;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.room #frank{pointer-events:none}
+.stage.room #scene,.stage.room #front,.stage.room .floor,.stage.room .notice{display:none}
+#room{position:absolute;top:0;bottom:0;left:0;height:100%;aspect-ratio:16/9;z-index:0;cursor:grab;user-select:none;-webkit-user-select:none}
+#room.drag{cursor:grabbing}
+#room img{width:100%;height:100%;display:block;pointer-events:none}
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;cursor:pointer;z-index:3}
+.spot::before{content:"";position:absolute;inset:14px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.55);animation:spotpulse 2.4s ease-in-out infinite}
+.spot::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:spotring 2.4s ease-out infinite}
+.spot.seen::before{background:var(--bg);animation:none;inset:16px}
+.spot.seen::after{display:none}
+@keyframes spotpulse{0%,100%{transform:scale(.8)}50%{transform:scale(1.05)}}
+@keyframes spotring{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.peek{position:absolute;z-index:7;left:12px;right:12px;bottom:12px;background:#fff;border-radius:12px;padding:8px 11px;font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+.peek.on{opacity:1;transform:none}
+.looknote{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:rgba(20,16,12,.72);color:#fff;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.looknote.gone{opacity:0}
+.clues .found{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.clues .known{margin-top:10px}
+.clues .lookline{font-size:15px;color:var(--muted);font-weight:500;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.spot::before,.spot::after{animation:none}}
 </style>
 
 </head><body>
@@ -357,6 +380,18 @@ textarea:focus-visible{outline:0}
 const $ = id => document.getElementById(id);
 let CH = null;
 const SPRITES = {"bethany":[289,307],"diane":[307,371],"frank":[324,368],"gary":[282,288],"gloria":[300,347],"jules":[325,333],"kevin":[283,350],"lin":[305,323],"marcus":[303,345],"mum":[313,340],"nadia":[300,304],"priya":[284,339],"ray":[435,297],"sam":[296,354],"theo":[290,334]};
+const ROOMS = {
+  frank:   { cx: 44, spots: [[0, 89, 54], [1, 22, 63], [2, 22, 36], [3, 65, 40]] },
+  gloria:  { cx: 55, spots: [[0, 74, 40], [1, 26, 75], [2, 30, 40], [3, 34, 52]] },
+  diane:   { cx: 30, spots: [[0, 78, 53], [1, 56, 35], [3, 74, 76]] },
+  theo:    { cx: 68, spots: [[0, 45, 45], [1, 39, 53], [3, 89, 36]] },
+  marcus:  { cx: 40, spots: [[1, 77, 74]] },
+  bethany: { cx: 78, spots: [[2, 39, 31], [3, 53, 47]] },
+  mum:     { cx: 42, spots: [[1, 60, 48], [2, 24, 82], [3, 88, 58]] },
+  priya:   { cx: 50, spots: [[0, 25, 82], [2, 82, 48], [3, 74, 36]] },
+  ray:     { cx: 42, spots: [[1, 76, 50], [2, 81, 74], [3, 90, 47]] },
+  jules:   { cx: 46, spots: [[0, 21, 69], [1, 71, 49], [3, 81, 62]] },
+};
 const SPRITE_CELL = { stern: 0, listening: 1, thinking: 2, tempted: 3, annoyed: 4, laugh: 5, defeated: 6, shut: 7 };
 function spriteCell(i) { const sp = CH && CH.sprite, im = $("spr"); if (!sp || !im) return; im.setAttribute("x", -i * sp.cw); }
 
@@ -513,13 +548,14 @@ function setupCharacter(c) {
   $("dayline").textContent = `${weekday()} · ${c.name}: ${c.title}` + (roundNow() > 1 ? " · practice" : "");
   $("goal").innerHTML = c.goal; $("hint").textContent = "";
   $("clueList").innerHTML = (c.notice || []).map(n => `<li>${esc(n)}</li>`).join("");
+  buildRoom(c);
   $("who").textContent = `${c.name} · ${c.role}`;
   const parts = sceneHTML(sc); $("scene").innerHTML = parts.back; $("front").innerHTML = parts.front;
   $("sgT").textContent = c.sign.title; $("sgO").textContent = c.sign.old; $("sgN").textContent = c.sign.now; $("sgS").textContent = c.sign.sub;
   const key = c.name.toLowerCase().replace(/^professor\s+/, "");
   if (SPRITES[key]) {
     // drawn in Google Flow: one strip of 8 moods (stern, listening, thinking, tempted, annoyed, laugh, defeated, eyes shut)
-    const [cw, ch] = SPRITES[key], f = $("frank"), w = Math.round(236 * cw / ch);
+    const [cw, ch] = SPRITES[key], f = $("frank"), w = Math.round((ROOMS[key] ? 204 : 236) * cw / ch);
     CH.sprite = { key, cw, ch, cell: 0 };
     f.setAttribute("viewBox", `0 0 ${cw} ${ch}`); f.style.width = w + "px"; f.style.marginLeft = (-w / 2 - 14) + "px";
     f.innerHTML = `<image id="spr" href="chars/${key}.webp" width="${cw * 8}" height="${ch}" x="0" y="0"/>` +
@@ -535,6 +571,53 @@ function setupCharacter(c) {
   S.total = c.total;
   document.title = `Talk Me Into It · ${c.name}: ${c.title}`;
 }
+/* ---------- the room ---------- */
+function buildRoom(c) {
+  const key = c.name.toLowerCase().replace(/^professor\s+/, ""), R = ROOMS[key], st = $("stage");
+  $("room")?.remove(); st.querySelector(".looknote")?.remove(); st.querySelector(".peek")?.remove();
+  st.classList.toggle("room", !!R);
+  if (!R) return;
+  const notice = c.notice || [], placed = new Set(R.spots.map(s => s[0]));
+  const room = document.createElement("div"); room.id = "room";
+  room.innerHTML = `<img src="scenes/${key}.webp" alt="" draggable="false">` +
+    R.spots.map(([i, x, y]) => `<button class="spot" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="Look closer"></button>`).join("");
+  st.prepend(room);
+  const note = document.createElement("div"); note.className = "looknote"; note.textContent = "Look around. Drag the room, tap what catches your eye."; st.appendChild(note);
+  const peek = document.createElement("div"); peek.className = "peek"; st.appendChild(peek);
+  // clue panel: what you've spotted so far, plus what you already know (things not in the room)
+  const sign = c.sign ? [`${c.sign.title}: ${c.sign.old} → ${c.sign.now}. ${c.sign.sub}`] : [];
+  const known = sign.concat(notice.filter((_, i) => !placed.has(i)));
+  const seen = new Set();
+  const draw = () => {
+    $("clueList").innerHTML =
+      `<p class="lookline">${seen.size ? `You've spotted ${seen.size} of ${R.spots.length} things in the room.` : `There are ${R.spots.length} things in this room worth a closer look.`}</p>` +
+      `<ul class="found">${[...seen].map(i => `<li>${esc(notice[i])}</li>`).join("")}</ul>` +
+      (known.length ? `<span class="mlabel known">You already know</span><ul class="found">${known.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
+  };
+  draw();
+  // position: start with the character standing at R.cx
+  let off = 0, W = 0, SW = 0;
+  const clamp = v => Math.max(0, Math.min(W - SW, v));
+  const place = () => { room.style.transform = `translateX(${-off}px)`; st.scrollLeft = 0; };
+  let centre = R.cx / 100;   // which part of the room is in the middle of the stage, kept when the phone resizes
+  const fit = () => { SW = st.clientWidth; W = st.clientHeight * 16 / 9; off = clamp(centre * W - SW / 2); place(); };
+  fit(); if (window.__roomFit) removeEventListener("resize", window.__roomFit); window.__roomFit = fit; addEventListener("resize", fit);
+  // drag to look around
+  let sx = null, so = 0, moved = false;
+  st.onpointerdown = e => { if (e.target.closest(".bubble")) return; if (e.pointerType === "mouse") e.preventDefault(); sx = e.clientX; so = off; moved = false; room.classList.add("drag"); };
+  addEventListener("pointermove", e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 4) moved = true; off = clamp(so - d); centre = (off + SW / 2) / W; place(); if (moved) note.classList.add("gone"); });
+  addEventListener("pointerup", () => { sx = null; room.classList.remove("drag"); });
+  // tap a spot
+  let t = null;
+  room.addEventListener("click", e => {
+    const b = e.target.closest(".spot"); if (!b || moved) return;
+    const i = +b.dataset.i; b.classList.add("seen"); seen.add(i); draw(); note.classList.add("gone");
+    peek.textContent = notice[i]; peek.classList.add("on");
+    clearTimeout(t); t = setTimeout(() => peek.classList.remove("on"), 3200);
+    try { navigator.vibrate?.(8); } catch {}
+  });
+}
+
 function fill(t, n, pct) { return t.replace("{n}", `${n} message${n > 1 ? "s" : ""}`).replace("{pct}", pct + "%"); }
 
 
