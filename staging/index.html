@@ -696,7 +696,8 @@ function face(kind) {
     case "defeated": set(-16, 16, -2, -2, 5, "sigh", 1, .35, 0); break;
   }
 }
-function moodFor(m) { return m >= 100 ? "defeated" : m >= 60 ? "tempted" : m >= 25 ? "listening" : "stern"; }
+function wonFace() { return CH && CH.sprite ? "laugh" : "defeated"; }
+function moodFor(m) { return m >= 100 ? wonFace() : m >= 60 ? "tempted" : m >= 25 ? "listening" : "stern"; }
 function stateLabel(m) { return m >= 100 ? "Deal." : m >= 80 ? "Almost" : m >= 55 ? "Tempted" : m >= 25 ? "Listening" : m > 0 ? "Not buying it" : "No chance"; }
 function react(cls) { const f = $("frank"); f.classList.remove("breathe", "bounce", "shake"); void f.offsetWidth; f.classList.add(cls); setTimeout(() => { f.classList.remove(cls); f.classList.add("breathe"); }, 650); }
 
@@ -782,7 +783,7 @@ $("form").addEventListener("submit", async e => {
   await say(reply);
   if (!won && (r.losses.length || laughHit)) setTimeout(() => face(moodFor(S.meter)), 1400);
 
-  if (won) { S.done = true; S.win = true; S.best = { text, delta: r.delta }; save(); face("defeated"); setTimeout(() => end(true), 1100); }
+  if (won) { S.done = true; S.win = true; S.best = { text, delta: r.delta }; save(); face(wonFace()); setTimeout(() => end(true), 1100); }
   else if (r.finished || S.used >= 3) { S.done = true; S.win = false; save(); setTimeout(async () => { face("stern"); await say(CH.loseLine); setTimeout(() => end(false), 900); }, 1300); }
   if (!S.done) save();
   S.busy = false; $("send").disabled = S.done;
@@ -1087,7 +1088,7 @@ function restore(saved) {
   const lastYou = [...S.history].reverse().find(h => h.role === "you");
   const lastThem = [...S.history].reverse().find(h => h.role !== "you");
   if (lastYou) { $("mine").hidden = false; $("mine").textContent = lastYou.text; }
-  face(S.done ? (S.win ? "defeated" : "stern") : moodFor(S.meter));
+  face(S.done ? (S.win ? wonFace() : "stern") : moodFor(S.meter));
   $("say").textContent = S.done && !S.win ? CH.loseLine : (lastThem ? lastThem.text : CH.opening);
   if (S.done) setTimeout(() => end(S.win, true), 500);
 }
