@@ -376,7 +376,7 @@ textarea:focus-visible{outline:0}
 
   <form class="compose" id="form">
     <label for="msg" style="position:absolute;left:-9999px" id="msgLabel">Your message</label>
-    <textarea id="msg" maxlength="200" rows="2" placeholder="Give them one good reason..."></textarea>
+    <textarea id="msg" maxlength="200" rows="2" placeholder="One idea per message."></textarea>
     <div class="crow"><span class="count" id="count">0 / 200</span><button class="btn" id="send" type="submit">Send</button></div>
   </form>
   <p class="note" id="note"></p>
@@ -579,7 +579,7 @@ function setupCharacter(c) {
     $("frank").innerHTML = rig(c.art);
   }
   $("endL").textContent = c.ends[0]; $("endR").textContent = c.ends[1];
-  $("msg").placeholder = `Give ${c.name} one good reason...`; $("msgLabel").textContent = `Your message to ${c.name}`;
+  $("msg").placeholder = `One idea per message. Tell ${c.name} why they should say yes.`; $("msgLabel").textContent = `Your message to ${c.name}`;
   $("stage").setAttribute("aria-label", `${c.name}, ${c.role}`);
   S.total = c.total;
   document.title = `Talk Me Into It · ${c.name}: ${c.title}`;
