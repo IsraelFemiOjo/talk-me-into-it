@@ -323,10 +323,10 @@ textarea:focus-visible{outline:0}
 .more[open] summary::after{content:"–"}
 
 /* ---------- the room: a Flow-drawn scene you can drag to look around, with things to tap ---------- */
-.stage.room{background:#222;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.room{background:#222;user-select:none;-webkit-user-select:none}
 .stage.room #frank{pointer-events:none}
 .stage.room #scene,.stage.room #front,.stage.room .floor,.stage.room .notice{display:none}
-#room{position:absolute;top:0;bottom:0;left:0;height:100%;aspect-ratio:16/9;z-index:0;cursor:grab;user-select:none;-webkit-user-select:none}
+#room{position:absolute;top:0;bottom:0;left:0;height:100%;aspect-ratio:16/9;z-index:0;user-select:none;-webkit-user-select:none}
 #room.drag{cursor:grabbing}
 #room img{width:100%;height:100%;display:block;pointer-events:none}
 .spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;cursor:pointer;z-index:3}
@@ -556,8 +556,9 @@ function setupCharacter(c) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sc.bg || "#2F47E8");
   $("dayline").textContent = `${weekday()} · ${c.name}: ${c.title}` + (roundNow() > 1 ? " · practice" : "");
   $("goal").innerHTML = c.goal; $("hint").textContent = "";
-  $("clueList").innerHTML = (c.notice || []).map(n => `<li>${esc(n)}</li>`).join("");
   buildRoom(c);
+  const inRoom = $("stage").classList.contains("room");   // the pinned note is hidden in rooms, so its line joins the clues
+  $("clueList").innerHTML = ((inRoom && c.sign ? [`${c.sign.title}: ${c.sign.text}`] : []).concat(c.notice || [])).map(n => `<li>${esc(n)}</li>`).join("");
   $("who").textContent = `${c.name} · ${c.role}`;
   const parts = sceneHTML(sc); $("scene").innerHTML = parts.back; $("front").innerHTML = parts.front;
   $("sgT").textContent = c.sign.title; $("sgS").textContent = c.sign.text;
@@ -583,51 +584,17 @@ function setupCharacter(c) {
   S.total = c.total;
   document.title = `Talk Me Into It · ${c.name}: ${c.title}`;
 }
-/* ---------- the room ---------- */
+/* ---------- the room: a still Flow-drawn background behind the character ---------- */
 function buildRoom(c) {
   const key = c.name.toLowerCase().replace(/^professor\s+/, ""), R = ROOMS[key], st = $("stage");
-  $("room")?.remove(); st.querySelector(".looknote")?.remove(); st.querySelector(".peek")?.remove();
+  $("room")?.remove();
   st.classList.toggle("room", !!R);
   if (!R) return;
-  const notice = c.notice || [], placed = new Set(R.spots.map(s => s[0]));
   const room = document.createElement("div"); room.id = "room";
-  room.innerHTML = `<img src="scenes/${key}.webp" alt="" draggable="false">` +
-    R.spots.map(([i, x, y]) => `<button class="spot" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="Look closer"></button>`).join("");
+  room.innerHTML = `<img src="scenes/${key}.webp" alt="" draggable="false">`;
   st.prepend(room);
-  const note = document.createElement("div"); note.className = "looknote"; note.textContent = "Drag to look around. Tap the dots."; st.appendChild(note);
-  const peek = document.createElement("div"); peek.className = "peek"; st.appendChild(peek);
-  // clue panel: what you've spotted so far, plus what you already know (things not in the room)
-  const sign = c.sign ? [`${c.sign.title}: ${c.sign.text}`] : [];
-  const known = sign.concat(notice.filter((_, i) => !placed.has(i)));
-  const seen = new Set();
-  const draw = () => {
-    $("clueList").innerHTML =
-      `<p class="lookline">Found ${seen.size} of ${R.spots.length} in the room.</p>` +
-      `<ul class="found">${[...seen].map(i => `<li>${esc(notice[i])}</li>`).join("")}</ul>` +
-      (known.length ? `<span class="mlabel known">Also</span><ul class="found">${known.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
-  };
-  draw();
-  // position: start with the character standing at R.cx
-  let off = 0, W = 0, SW = 0;
-  const clamp = v => Math.max(0, Math.min(W - SW, v));
-  const place = () => { room.style.transform = `translateX(${-off}px)`; st.scrollLeft = 0; };
-  let centre = R.cx / 100;   // which part of the room is in the middle of the stage, kept when the phone resizes
-  const fit = () => { SW = st.clientWidth; W = st.clientHeight * 16 / 9; off = clamp(centre * W - SW / 2); place(); };
+  const fit = () => { const SW = st.clientWidth, W = st.clientHeight * 16 / 9; room.style.transform = `translateX(${-Math.max(0, Math.min(W - SW, R.cx / 100 * W - SW / 2))}px)`; };
   fit(); if (window.__roomFit) removeEventListener("resize", window.__roomFit); window.__roomFit = fit; addEventListener("resize", fit);
-  // drag to look around
-  let sx = null, so = 0, moved = false;
-  st.onpointerdown = e => { if (e.target.closest(".bubble")) return; if (e.pointerType === "mouse") e.preventDefault(); sx = e.clientX; so = off; moved = false; room.classList.add("drag"); };
-  addEventListener("pointermove", e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 4) moved = true; off = clamp(so - d); centre = (off + SW / 2) / W; place(); if (moved) note.classList.add("gone"); });
-  addEventListener("pointerup", () => { sx = null; room.classList.remove("drag"); });
-  // tap a spot
-  let t = null;
-  room.addEventListener("click", e => {
-    const b = e.target.closest(".spot"); if (!b || moved) return;
-    const i = +b.dataset.i; b.classList.add("seen"); seen.add(i); draw(); note.classList.add("gone");
-    peek.textContent = notice[i]; peek.classList.add("on");
-    clearTimeout(t); t = setTimeout(() => peek.classList.remove("on"), 3200);
-    try { navigator.vibrate?.(8); } catch {}
-  });
 }
 
 function fill(t, n, pct) { return t.replace("{n}", `${n} message${n > 1 ? "s" : ""}`).replace("{pct}", pct + "%"); }
