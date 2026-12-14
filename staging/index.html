@@ -310,6 +310,12 @@ textarea:focus-visible{outline:0}
 .actions .btn.wide:not(.alt){color:var(--page)}
 .actions a.btn{text-decoration:none}
 .card-prev{display:none}
+.sheet .actions .btn.wide{width:100%}
+.sheet .sq{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet .streak{margin:0}
+.sheet .next{text-align:center;margin:14px 0 4px;color:var(--muted);font-size:14px}
+.sheet .practice{text-align:center;font-size:13px;color:var(--muted);margin:8px 0 0}
+.more>*:not(summary){margin-top:12px}
 .more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .more summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .more summary::-webkit-details-marker{display:none}
@@ -931,31 +937,31 @@ function end(win, restored) {
   $("sheet").innerHTML = `
     <button class="x" id="closeSheet" type="button" aria-label="Close">×</button>
     <span class="stamp ${win ? "win" : "lose"}">${esc(win ? CH.stamps.win : CH.stamps.lose)}</span>
-    <h2>${esc(fill(win ? CH.headline.win : CH.headline.lose, n, S.meter))}${S.grade ? `<span class="grade">${esc(S.grade)}</span>` : ""}</h2>
-    <div class="sq" aria-label="Your messages">${S.squares}</div>
-    ${streakNow() > 1 ? `<span class="streak">🔥 ${streakNow()} days in a row</span>` : ""}
-    ${practice ? '<span class="practice">Practice round. Your first go is your score.</span>' : ""}
+    <h2>${esc(fill(win ? CH.headline.win : CH.headline.lose, n, S.meter))}</h2>
+    <div class="sq" aria-label="Your messages">${S.squares}${streakNow() > 1 ? `<span class="streak">🔥 ${streakNow()} days</span>` : ""}</div>
     ${S.thinking ? `<div class="think"><small>What ${esc(CH.name)} was really thinking</small>${esc(S.thinking)}</div>` : ""}
-    ${line ? `<div class="quote"><small>${win ? "The line that worked" : "Your best line"}</small>${esc(line)}</div>` : ""}
-    <div class="found"><p>You found ${S.found.length} of ${S.total} weak spots.</p>
-      <div class="chips">${S.found.map(id => `<span class="chip">${esc(S.labels[id] || "")}</span>`).join("")}${missed.length ? missed.map(s => `<span class="chip hid">${esc(s.label)}</span>`).join("") : Array.from({ length: hidden }, () => '<span class="chip hid">Hidden</span>').join("")}</div>
-      ${missed.length ? `<p class="wstat">The dashed ones were clued in what you noticed.${S.soreSpot ? ` ${esc(CH.name)}'s sore spot: ${esc(S.soreSpot.toLowerCase())}.` : ""}</p>` : ""}</div>
-    ${triesLeft() ? "" : `<p class="left none">No retries left today. A new character comes in ${untilTomorrow()}.</p>`}
-    <details class="more"><summary>Your messages, and how others beat ${esc(CH.name)}</summary>
-    ${reviewHTML()}
-    <p class="rh">How people beat ${esc(CH.name)} today</p>
-    ${wallOpen ? '<p class="wstat" id="wstat">Loading...</p><ol class="wall" id="wall"></ol>' : `<p class="locked">Winning lines unlock after your last retry, so your next go is all yours.</p>`}
-    </details>
-    <div class="card-prev" id="cardPrev"><span>Making your result card...</span></div>
     <div class="actions">
       <button class="btn wide" id="shareImg" type="button">Share my result</button>
-      <button class="btn alt" id="saveImg" type="button">Save image</button>
-      <a class="btn alt" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener" id="postx">Post on X</a>
-      ${triesLeft() > 0 ? `<button class="btn alt wide" id="retry" type="button">Retry (${triesLeft()} ${triesLeft() === 1 ? "retry" : "retries"} left)</button>` : ""}
+      ${triesLeft() > 0 ? `<button class="btn alt wide" id="retry" type="button">Try again (${triesLeft()} left)</button>` : ""}
     </div>
+    ${practice ? '<p class="practice">Practice round. Your first go is your score.</p>' : ""}
+    <p class="next">Next character in <b id="cd">${untilTomorrow()}</b></p>
     <div class="remind" id="remind" hidden></div>
-    ${record().length ? `<button class="btn alt wide" id="peopleBtn" type="button" style="margin-top:10px;width:100%">People you've met (${record().length})</button><div class="people" id="people" hidden></div>` : ""}
-    <p class="next">New character in <b id="cd">${untilTomorrow()}</b></p>`;
+    <details class="more"><summary>See how you did</summary>
+      ${line ? `<div class="quote"><small>${win ? "The line that worked" : "Your best line"}</small>${esc(line)}</div>` : ""}
+      <div class="found"><p>You found ${S.found.length} of ${S.total} weak spots.</p>
+        <div class="chips">${S.found.map(id => `<span class="chip">${esc(S.labels[id] || "")}</span>`).join("")}${missed.map(s => `<span class="chip hid">${esc(s.label)}</span>`).join("")}</div>
+        ${S.soreSpot ? `<p class="wstat">${esc(CH.name)} didn't like it when you brought up ${esc(S.soreSpot.toLowerCase())}.</p>` : ""}</div>
+      ${reviewHTML()}
+      <p class="rh">How people beat ${esc(CH.name)} today</p>
+      ${wallOpen ? '<p class="wstat" id="wstat">Loading...</p><ol class="wall" id="wall"></ol>' : `<p class="locked">Other people's winning lines show after your last try.</p>`}
+      <div class="card-prev" id="cardPrev"><span>Making your result card...</span></div>
+      <div class="actions small">
+        <button class="btn alt" id="saveImg" type="button">Save image</button>
+        <a class="btn alt" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener" id="postx">Post on X</a>
+      </div>
+      ${record().length ? `<button class="btn alt wide" id="peopleBtn" type="button" style="margin-top:10px;width:100%">People you've met (${record().length})</button><div class="people" id="people" hidden></div>` : ""}
+    </details>`;
   $("veil").hidden = false;
   wireShare(win, shareText);
   if ($("retry")) $("retry").onclick = retry;
