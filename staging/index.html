@@ -399,6 +399,7 @@ textarea:focus-visible{outline:0}
 <script>
 const $ = id => document.getElementById(id);
 let CH = null;
+const ASSET_V = "20261214b";   // bump when a character or background picture changes, so phones fetch the new one
 const SPRITES = {"bethany":[289,307],"diane":[307,371],"frank":[324,368],"gary":[282,288],"gloria":[300,347],"jules":[325,333],"kevin":[283,350],"lin":[305,323],"marcus":[303,345],"mum":[313,340],"nadia":[300,304],"priya":[284,339],"ray":[435,297],"sam":[296,354],"theo":[290,334]};
 const ROOMS = {
   frank:   { cx: 44, spots: [[0, 89, 54], [1, 22, 63], [2, 22, 36], [3, 65, 40]] },
@@ -587,10 +588,10 @@ function setupCharacter(c) {
     f.setAttribute("viewBox", `0 0 ${cw} ${ch}`); f.style.width = w + "px"; f.style.marginLeft = (-w / 2 - 14) + "px";
     const eyes = EYES[key] || [];
     f.innerHTML = `<defs><filter id="eyeSoft"><feGaussianBlur stdDeviation="2"/></filter><mask id="eyeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${cw}" height="${ch}"><g filter="url(#eyeSoft)">${eyes.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff"/>`).join("")}</g></mask></defs>` +
-      `<image id="spr" href="chars/${key}.webp" width="${cw * 8}" height="${ch}" x="0" y="0"/>` +
-      `<image id="sprBlink" href="chars/${key}.webp" width="${cw * 8}" height="${ch}" x="${-7 * cw}" y="0" mask="url(#eyeMask)" opacity="0"/>` +
+      `<image id="spr" href="chars/${key}.webp?v=${ASSET_V}" width="${cw * 8}" height="${ch}" x="0" y="0"/>` +
+      `<image id="sprBlink" href="chars/${key}.webp?v=${ASSET_V}" width="${cw * 8}" height="${ch}" x="${-7 * cw}" y="0" mask="url(#eyeMask)" opacity="0"/>` +
       `<g style="display:none">${["browL","browR","lidL","lidR","mouth","blush","eyeL","eyeR","laughL","laughR"].map(i => `<path id="${i}"/>`).join("")}</g>`;
-    const pre = new Image(); pre.src = `chars/${key}.webp`;
+    const pre = new Image(); pre.src = `chars/${key}.webp?v=${ASSET_V}`;
   } else {
     $("frank").setAttribute("viewBox", "0 0 260 290"); $("frank").style.width = ""; $("frank").style.marginLeft = "";
     $("frank").innerHTML = rig(c.art);
@@ -608,7 +609,7 @@ function buildRoom(c) {
   st.classList.toggle("room", !!R);
   if (!R) return;
   const room = document.createElement("div"); room.id = "room";
-  room.innerHTML = `<img src="scenes/${key}.webp" alt="" draggable="false">`;
+  room.innerHTML = `<img src="scenes/${key}.webp?v=${ASSET_V}" alt="" draggable="false">`;
   st.prepend(room);
   const fit = () => { const SW = st.clientWidth, W = st.clientHeight * 16 / 9; room.style.transform = `translateX(${-Math.max(0, Math.min(W - SW, R.cx / 100 * W - SW / 2))}px)`; };
   fit(); if (window.__roomFit) removeEventListener("resize", window.__roomFit); window.__roomFit = fit; addEventListener("resize", fit);
@@ -810,7 +811,7 @@ function faceImage() {
     const sp = CH.sprite, im = new Image();
     im.onload = () => { const c = document.createElement("canvas"); c.width = 520; c.height = 500; const k = Math.min(520 / sp.cw, 500 / sp.ch), w = sp.cw * k, h = sp.ch * k;
       c.getContext("2d").drawImage(im, sp.cell * sp.cw, 0, sp.cw, sp.ch, (520 - w) / 2, 500 - h, w, h); res(c); };
-    im.onerror = () => res(null); im.src = `chars/${sp.key}.webp`;
+    im.onerror = () => res(null); im.src = `chars/${sp.key}.webp?v=${ASSET_V}`;
   });
   return new Promise(res => {
     const live = $("frank"), src = live.cloneNode(true);
