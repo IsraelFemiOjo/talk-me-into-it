@@ -579,7 +579,7 @@ function setupCharacter(c) {
     $("frank").innerHTML = rig(c.art);
   }
   $("endL").textContent = c.ends[0]; $("endR").textContent = c.ends[1];
-  $("msg").placeholder = `One idea per message. Tell ${c.name} why they should say yes.`; $("msgLabel").textContent = `Your message to ${c.name}`;
+  $("msg").placeholder = `One idea per message. Tell ${c.name} what's in it for ${c.them || "them"}.`; $("msgLabel").textContent = `Your message to ${c.name}`;
   $("stage").setAttribute("aria-label", `${c.name}, ${c.role}`);
   S.total = c.total;
   document.title = `Talk Me Into It · ${c.name}: ${c.title}`;
