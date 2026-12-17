@@ -733,12 +733,21 @@ let typer = null;
 function say(text) {
   clearInterval(typer);
   const b = $("bubble"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  showBubble();
   const el = $("say"); el.textContent = ""; let i = 0;
   return new Promise(res => {
     typer = setInterval(() => { i += 2; el.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(typer); res(); } }, 24);
   });
 }
-function thinking() { clearInterval(typer); $("say").innerHTML = '<span class="dots"><span></span><span></span><span></span></span>'; }
+/* keep the character's answer on screen: on a phone the message box sits below the scene */
+function showBubble() {
+  const r = $("bubble").getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) {
+    if (document.activeElement === $("msg") && !matchMedia("(pointer:fine)").matches) $("msg").blur();
+    const st = $("bubble").closest(".stage") || $("bubble"); scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + scrollY - 8), behavior: "smooth" });
+  }
+}
+function thinking() { clearInterval(typer); showBubble(); $("say").innerHTML = '<span class="dots"><span></span><span></span><span></span></span>'; }
 
 /* ---------------- meter ---------------- */
 function setMeter(m) {
@@ -807,7 +816,7 @@ $("form").addEventListener("submit", async e => {
   else if (r.finished || S.used >= 3) { S.done = true; S.win = false; save(); setTimeout(async () => { face("stern"); await say(CH.loseLine); setTimeout(() => end(false), 900); }, 1300); }
   if (!S.done) save();
   S.busy = false; $("send").disabled = S.done;
-  if (!S.done) $("msg").focus();
+  if (!S.done && matchMedia("(pointer:fine)").matches) $("msg").focus({ preventScroll: true });
 });
 
 
