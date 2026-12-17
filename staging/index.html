@@ -323,7 +323,7 @@ textarea:focus-visible{outline:0}
 .more[open] summary::after{content:"–"}
 
 /* ---------- the room: a Flow-drawn scene you can drag to look around, with things to tap ---------- */
-.stage.room{background:#222;user-select:none;-webkit-user-select:none}
+.stage.room{background:#E8E1D6;user-select:none;-webkit-user-select:none}
 .stage.room #frank{pointer-events:none}
 .stage.room #scene,.stage.room #front,.stage.room .floor,.stage.room .notice{display:none}
 #room{position:absolute;top:0;bottom:0;left:0;height:100%;aspect-ratio:16/9;z-index:0;user-select:none;-webkit-user-select:none}
@@ -356,6 +356,12 @@ textarea:focus-visible{outline:0}
 .remind .rm-on,.remind .rm-tip{font-size:13px;color:var(--muted);text-align:center;margin:0}
 .more summary{font-size:14px}
 .sheet .think{font-size:14px}
+
+/* nothing on the stage shows until today's character and their room are fully loaded: no flash of the old scene */
+.stage.loading{background:#E8E1D6}
+.stage.loading>*{visibility:hidden}
+.stage>*{transition:opacity .35s ease}
+.stage.loading>*{opacity:0}
 </style>
 
 </head><body>
@@ -367,7 +373,7 @@ textarea:focus-visible{outline:0}
 
   <div class="goal"><div><span id="goal"></span><span class="sub">3 messages to get a yes.</span><span class="hint" id="hint"></span></div></div>
 
-  <section class="stage" id="stage" aria-label="Today's character">
+  <section class="stage loading" id="stage" aria-label="Today's character">
     <div class="bubble" id="bubble" aria-live="polite"><span class="who" id="who"></span><span id="say"></span></div>
     <div id="scene"></div>
     <div class="notice" aria-hidden="true"><div class="h" id="sgT"></div><div class="d" id="sgS"></div></div>
@@ -602,15 +608,23 @@ function setupCharacter(c) {
   S.total = c.total;
   document.title = `Talk Me Into It · ${c.name}: ${c.title}`;
 }
+function showStage() {
+  const st = $("stage"), sp = $("spr");
+  const go = () => requestAnimationFrame(() => st.classList.remove("loading"));
+  if (!sp) return go();
+  const im = new Image(); im.src = sp.getAttribute("href"); im.decode().catch(() => {}).finally(go);
+}
+setTimeout(() => $("stage")?.classList.remove("loading"), 6000);   // never leave the stage blank on a slow connection
 /* ---------- the room: a still Flow-drawn background behind the character ---------- */
 function buildRoom(c) {
   const key = c.name.toLowerCase().replace(/^professor\s+/, ""), R = ROOMS[key], st = $("stage");
   $("room")?.remove();
   st.classList.toggle("room", !!R);
-  if (!R) return;
+  if (!R) { showStage(); return; }
   const room = document.createElement("div"); room.id = "room";
   room.innerHTML = `<img src="scenes/${key}.webp?v=${ASSET_V}" alt="" draggable="false">`;
   st.prepend(room);
+  room.querySelector("img").decode().catch(() => {}).finally(() => showStage());
   const fit = () => { const SW = st.clientWidth, W = st.clientHeight * 16 / 9; room.style.transform = `translateX(${-Math.max(0, Math.min(W - SW, R.cx / 100 * W - SW / 2))}px)`; };
   fit(); if (window.__roomFit) removeEventListener("resize", window.__roomFit); window.__roomFit = fit; addEventListener("resize", fit);
 }
@@ -1114,7 +1128,7 @@ async function boot() {
     return;
   }
   setupCharacter(c);
-  $("stage").classList.remove("loading"); $("send").disabled = false;
+  $("send").disabled = false;   // the stage itself is revealed by showStage() once the pictures are ready
   const saved = load();
   if (saved) restore(saved);
   else {
